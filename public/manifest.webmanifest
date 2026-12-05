@@ -1,0 +1,24 @@
+{
+  "name": "PDF Studio Suite",
+  "short_name": "PDF Studio",
+  "description": "100% client-side, privacy-first Chromatic Liquid Glass PDF workspace for reading, annotating, sorting, merging, compressing, watermarking, and converting PDFs.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F1EA",
+  "theme_color": "#141416",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

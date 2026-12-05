@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Studio — Merge PDFs</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'alabaster': '#F4F1EA',
+        'obsidian': '#141416',
+        'ink-secondary': '#585A62',
+        'violet': '#6C5CE7',
+        'coral': '#FF6B57',
+        'marigold': '#FFBE3D',
+        'cyan': '#38BDF8',
+        'sage': '#72B056',
+        'light-primary': '#3F2ABE',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#5848D6',
+        'light-on-primary-container': '#DBD6FF',
+        'light-secondary': '#B4281F',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD5D4D',
+        'light-on-secondary-container': '#610002',
+        'light-tertiary': '#004C75',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00659A',
+        'light-on-tertiary-container': '#BDDEFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F2',
+        'light-on-background': '#1C1C18',
+        'light-surface': '#FCF9F2',
+        'light-surface-dim': '#DCDAD3',
+        'light-surface-bright': '#FCF9F2',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3EC',
+        'light-surface-container': '#F1EEE7',
+        'light-surface-container-high': '#EBE8E1',
+        'light-surface-container-highest': '#E5E2DB',
+        'light-on-surface': '#1C1C18',
+        'light-surface-variant': '#E4E0F3',
+        'light-on-surface-variant': '#474554',
+        'light-outline': '#787586',
+        'light-outline-variant': '#C8C4D7',
+        'light-inverse-surface': '#31312C',
+        'light-inverse-on-surface': '#F3F0E9',
+        'light-inverse-primary': '#C6C0FF',
+        'dark-primary': '#C6C0FF',
+        'dark-on-primary': '#2700A1',
+        'dark-primary-container': '#5848D6',
+        'dark-on-primary-container': '#DBD6FF',
+        'dark-secondary': '#FFB4A9',
+        'dark-on-secondary': '#690002',
+        'dark-secondary-container': '#940D0C',
+        'dark-on-secondary-container': '#FF9F92',
+        'dark-tertiary': '#93CCFF',
+        'dark-on-tertiary': '#003351',
+        'dark-tertiary-container': '#00659A',
+        'dark-on-tertiary-container': '#BDDEFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131410',
+        'dark-on-background': '#E5E2DB',
+        'dark-surface': '#131410',
+        'dark-surface-dim': '#131410',
+        'dark-surface-bright': '#3A3935',
+        'dark-surface-container-lowest': '#0E0E0B',
+        'dark-surface-container-low': '#1C1C18',
+        'dark-surface-container': '#20201C',
+        'dark-surface-container-high': '#2A2A26',
+        'dark-surface-container-highest': '#353530',
+        'dark-on-surface': '#E5E2DB',
+        'dark-surface-variant': '#474554',
+        'dark-on-surface-variant': '#C8C4D7',
+        'dark-outline': '#928FA0',
+        'dark-outline-variant': '#474554',
+        'dark-inverse-surface': '#E5E2DB',
+        'dark-inverse-on-surface': '#31312C',
+        'dark-inverse-primary': '#5747D5',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.9px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.3px', fontWeight: '800' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '800' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '380ms',
+        'surface-exit': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.32, 0.72, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.32, 0.72, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .page-thumb-shadow {
+      box-shadow: 0 2px 10px rgba(20, 20, 22, 0.08);
+    }
+  </style>
+</head>
+<body class="bg-light-surface-container-low text-obsidian font-body antialiased selection:bg-violet/20">
+
+  <div class="relative min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Minimalist Top Header (Matches Page Sorter) -->
+    <header class="sticky top-0 z-20 bg-light-surface-container-lowest/95 backdrop-blur-xl border-b border-obsidian/10">
+      <div class="mx-auto w-full max-w-md px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <button type="button" aria-label="Back to Studio" class="w-11 h-11 rounded-full bg-light-surface-container-lowest/80 backdrop-blur-xl border border-obsidian/10 text-obsidian shadow-sm inline-flex items-center justify-center transition-transform duration-state-change ease-state-change active:scale-95 hover:bg-light-surface-container shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">chevron_left</span>
+          </button>
+
+          <div class="flex items-baseline gap-gutter-sm min-w-0">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-obsidian truncate">
+              Merge
+            </h1>
+            <span id="fileCountBadge" data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-ink-secondary shrink-0">
+              4 files
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <button type="button" class="min-h-10 px-gutter-sm rounded-full hover:bg-obsidian/5 text-obsidian font-headline text-title-md transition-transform active:scale-95">
+            <span data-design-text-token="title-md">Reorder</span>
+          </button>
+
+          <button type="button" aria-label="Add another PDF" class="w-10 h-10 rounded-full hover:bg-obsidian/5 text-obsidian inline-flex items-center justify-center transition-transform active:scale-95">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3-Column Sorter-Style Grid of PDFs to Merge -->
+    <main class="mx-auto w-full max-w-md px-gutter-md pt-gutter-lg pb-28 flex-1">
+      <div id="mergeGrid" class="grid grid-cols-3 gap-x-gutter-md gap-y-gutter-lg">
+
+        <!-- 1st PDF -->
+        <div class="merge-card flex flex-col items-center gap-gutter-xs">
+          <div class="relative w-full aspect-[3/4] bg-light-surface-container-lowest border border-obsidian/10 page-thumb-shadow p-gutter-sm flex flex-col gap-gutter-xs overflow-hidden">
+            <span class="w-6 h-6 rounded-full bg-obsidian text-light-on-primary font-mono text-mono-sm flex items-center justify-center absolute top-1.5 left-1.5">1</span>
+            <button type="button" aria-label="Remove Q4_Spec.pdf" class="w-6 h-6 rounded-full bg-light-surface-container-low/90 border border-obsidian/10 flex items-center justify-center absolute top-1.5 right-1.5 text-ink-secondary hover:text-obsidian">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>
+            </button>
+            <div class="h-1.5 w-3/4 bg-obsidian/70 rounded-full mt-7"></div>
+            <div class="h-1 w-full bg-obsidian/15 rounded-full"></div>
+            <div class="h-1 w-5/6 bg-obsidian/15 rounded-full"></div>
+            <div class="h-1 w-full bg-obsidian/15 rounded-full"></div>
+            <div class="h-1 w-2/3 bg-obsidian/15 rounded-full"></div>
+            <span class="font-mono text-mono-sm text-ink-secondary absolute bottom-1.5 left-2">10p</span>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-obsidian truncate w-full text-center">Q4_Spec.pdf</span>
+        </div>
+
+        <!-- 2nd PDF -->
+        <div class="merge-card flex flex-col items-center gap-gutter-xs">
+          <div class="relative w-full aspect-[3/4] bg-light-surface-container-lowest border border-obsidian/10 page-thumb-shadow p-gutter-sm flex flex-col gap-gutter-xs overflow-hidden">
+            <span class="w-6 h-6 rounded-full bg-obsidian text-light-on-primary font-mono text-mono-sm flex items-center justify-center absolute top-1.5 left-1.5">2</span>
+            <button type="button" aria-label="Remove Budget_2026.pdf" class="w-6 h-6 rounded-full bg-light-surface-container-low/90 border border-obsidian/10 flex items-center justify-center absolute top-1.5 right-1.5 text-ink-secondary hover:text-obsidian">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>
+            </button>
+            <div class="h-1.5 w-2/3 bg-obsidian/70 rounded-full mt-7"></div>
+            <div class="h-1 w-full bg-obsidian/15 rounded-full"></div>
+            <div class="h-1 w-4/5 bg-obsidian/15 rounded-full"></div>
+            <div class="h-4 w-full rounded-sm bg-light-surface-container-low border border-obsidian/10 mt-1"></div>
+            <span class="font-mono text-mono-sm text-ink-secondary absolute bottom-1.5 left-2">4p</span>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-obsidian truncate w-full text-center">Budget_2026.pdf</span>
+        </div>
+
+        <!-- 3rd PDF -->
+        <div class="merge-card flex flex-col items-center gap-gutter-xs">
+          <div class="relative w-full aspect-[3/4] bg-light-surface-container-lowest border border-obsidian/10 page-thumb-shadow p-gutter-sm flex flex-col gap-gutter-xs overflow-hidden">
+            <span class="w-6 h-6 rounded-full bg-obsidian text-light-on-primary font-mono text-mono-sm flex items-center justify-center absolute top-1.5 left-1.5">3</span>
+            <button type="button" aria-label="Remove Notes_Draft.pdf" class="w-6 h-6 rounded-full bg-light-surface-container-low/90 border border-obsidian/10 flex items-center justify-center absolute top-1.5 right-1.5 text-ink-secondary hover:text-obsidian">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>
+            </button>
+            <div class="h-1 w-1/2 bg-obsidian/50 rounded-full mt-7"></div>
+            <div class="h-1 w-full bg-obsidian/15 rounded-full"></div>
+            <div class="h-1 w-5/6 bg-obsidian/15 rounded-full"></div>
+            <div class="h-1 w-full bg-obsidian/15 rounded-full"></div>
+            <div class="h-1 w-3/4 bg-obsidian/15 rounded-full"></div>
+            <span class="font-mono text-mono-sm text-ink-secondary absolute bottom-1.5 left-2">12p</span>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-obsidian truncate w-full text-center">Notes_Draft.pdf</span>
+        </div>
+
+        <!-- 4th PDF -->
+        <div class="merge-card flex flex-col items-center gap-gutter-xs">
+          <div class="relative w-full aspect-[3/4] bg-light-surface-container-lowest ring-2 ring-violet page-thumb-shadow p-gutter-sm flex flex-col gap-gutter-xs overflow-hidden">
+            <span class="w-6 h-6 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-sm flex items-center justify-center absolute top-1.5 left-1.5">4</span>
+            <button type="button" aria-label="Remove Appendix.pdf" class="w-6 h-6 rounded-full bg-light-surface-container-low/90 border border-obsidian/10 flex items-center justify-center absolute top-1.5 right-1.5 text-obsidian">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>
+            </button>
+            <div class="h-1.5 w-3/4 bg-obsidian/70 rounded-full mt-7"></div>
+            <div class="h-1 w-full bg-obsidian/20 rounded-full"></div>
+            <div class="h-1 w-4/5 bg-obsidian/20 rounded-full"></div>
+            <div class="h-1 w-5/6 bg-obsidian/20 rounded-full"></div>
+            <span class="font-mono text-mono-sm text-light-primary absolute bottom-1.5 left-2">6p</span>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-obsidian truncate w-full text-center">Appendix.pdf</span>
+        </div>
+
+        <!-- Add PDF (+) Card (Matches Page Sorter + Card) -->
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <button type="button" aria-label="Add PDF to merge" class="w-full aspect-[3/4] bg-light-surface-container-lowest border border-obsidian/10 page-thumb-shadow flex flex-col items-center justify-center gap-gutter-xs text-ink-secondary hover:text-obsidian transition-transform duration-state-change ease-state-change active:scale-95">
+            <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">add</span>
+          </button>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-ink-secondary">Add PDF</span>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Floating Bottom Merge Bar (Consistent with Studio Floating Pills) -->
+    <nav aria-label="Merge action bar" class="fixed bottom-4 left-3 right-3 z-40 mx-auto max-w-md rounded-full bg-light-surface-container-lowest/95 backdrop-blur-xl border border-obsidian/10 shadow-xl px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm pl-1">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-ink-secondary">
+          4 PDFs · 32 pages
+        </span>
+      </div>
+
+      <button type="button" class="h-10 px-gutter-lg rounded-full bg-obsidian text-light-on-primary font-label text-label-lg inline-flex items-center gap-gutter-xs shadow-sm hover:bg-obsidian/90 transition-transform active:scale-95">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">call_merge</span>
+        <span>Merge 4 PDFs</span>
+      </button>
+    </nav>
+
+  </div>
+
+
+
+</body></html>

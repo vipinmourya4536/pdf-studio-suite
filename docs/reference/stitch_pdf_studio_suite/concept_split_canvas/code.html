@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Concept: Split Canvas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#F4F1EA',
+            paper: '#FFFFFF',
+            obsidian: '#141416',
+            muted: '#585A62',
+            coral: '#B4281F',
+            violet: '#3F2ABE',
+            rule: '#DDD7CB',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-alabaster text-obsidian font-sans antialiased">
+
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto px-4 pt-5 pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Minimal Header -->
+    <header class="flex items-center justify-between pb-5">
+      <div class="flex items-center gap-2">
+        <button type="button" aria-label="Back to Home" class="w-10 h-10 rounded-full bg-paper border border-rule flex items-center justify-center text-obsidian">
+          <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_left</span>
+        </button>
+        <h1 class="text-xl font-extrabold tracking-tight text-obsidian">Studio</h1>
+      </div>
+      <span class="font-mono text-xs px-2.5 py-1 rounded-full bg-paper border border-rule text-muted">Empty</span>
+    </header>
+
+    <!-- 50/50 Split Choice Cards -->
+    <main class="flex-1 grid grid-rows-2 gap-4">
+
+      <!-- Top Half: Import PDF Drop Zone -->
+      <button type="button" class="rounded-3xl border-2 border-dashed border-coral/50 bg-paper/70 p-6 flex flex-col items-center justify-center text-center gap-3 hover:bg-paper transition-colors">
+        <span class="w-14 h-14 rounded-2xl bg-coral text-paper flex items-center justify-center shadow-md">
+          <span class="material-symbols-outlined text-2xl" aria-hidden="true">upload_file</span>
+        </span>
+        <div>
+          <h2 class="text-lg font-extrabold text-obsidian">Import PDF</h2>
+          <p class="text-xs font-medium text-muted mt-1">Browse files or drop a document here</p>
+        </div>
+        <span class="font-mono text-[11px] px-3 py-1 rounded-full bg-alabaster text-obsidian">.PDF · Local</span>
+      </button>
+
+      <!-- Bottom Half: Start with Blank PDF -->
+      <button type="button" class="rounded-3xl bg-paper border border-rule p-6 flex flex-col items-center justify-center text-center gap-3 shadow-sm hover:shadow-md transition-shadow">
+        <span class="w-14 h-14 rounded-2xl bg-violet text-paper flex items-center justify-center shadow-md">
+          <span class="material-symbols-outlined text-2xl" aria-hidden="true">note_add</span>
+        </span>
+        <div>
+          <h2 class="text-lg font-extrabold text-obsidian">Start with Blank PDF</h2>
+          <p class="text-xs font-medium text-muted mt-1">Create a clean page to write, draw, or annotate</p>
+        </div>
+        <span class="font-mono text-[11px] px-3 py-1 rounded-full bg-alabaster text-obsidian">A4 · 1 Page</span>
+      </button>
+
+    </main>
+
+  </div>
+
+  <!-- Floating Smoked-Glass 3-Tab Pill Dock + Detached + Orb (Studio Active) -->
+  <nav aria-label="Primary Navigation" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-6">
+    <div role="tablist" class="bg-obsidian/90 backdrop-blur-xl border border-paper/15 p-2 rounded-full flex items-center gap-2 shadow-2xl">
+      <button role="tab" aria-selected="false" class="min-w-16 h-12 px-4 rounded-full text-paper/60 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">home</span>
+        <span>Home</span>
+      </button>
+      <button role="tab" aria-selected="false" class="min-w-16 h-12 px-4 rounded-full text-paper/60 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">folder</span>
+        <span>Library</span>
+      </button>
+      <button role="tab" aria-selected="true" class="min-w-16 h-12 px-4 rounded-full bg-paper/15 border border-paper/25 text-paper flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">visibility</span>
+        <span>Studio</span>
+      </button>
+    </div>
+
+    <button type="button" aria-label="Open All PDF Tools" class="w-16 h-16 rounded-full bg-paper border border-paper text-obsidian shadow-2xl flex items-center justify-center shrink-0 active:scale-95 transition-transform">
+      <span class="material-symbols-outlined text-2xl" aria-hidden="true">add</span>
+    </button>
+  </nav>
+
+
+
+</body></html>

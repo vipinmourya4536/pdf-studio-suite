@@ -1,0 +1,445 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Studio — Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'alabaster': '#F4F1EA',
+        'obsidian': '#141416',
+        'ink-secondary': '#585A62',
+        'violet': '#6C5CE7',
+        'coral': '#FF6B57',
+        'marigold': '#FFBE3D',
+        'cyan': '#38BDF8',
+        'sage': '#72B056',
+        'light-primary': '#3F2ABE',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#5848D6',
+        'light-on-primary-container': '#DBD6FF',
+        'light-secondary': '#B4281F',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD5D4D',
+        'light-on-secondary-container': '#610002',
+        'light-tertiary': '#004C75',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00659A',
+        'light-on-tertiary-container': '#BDDEFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F2',
+        'light-on-background': '#1C1C18',
+        'light-surface': '#FCF9F2',
+        'light-surface-dim': '#DCDAD3',
+        'light-surface-bright': '#FCF9F2',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3EC',
+        'light-surface-container': '#F1EEE7',
+        'light-surface-container-high': '#EBE8E1',
+        'light-surface-container-highest': '#E5E2DB',
+        'light-on-surface': '#1C1C18',
+        'light-surface-variant': '#E4E0F3',
+        'light-on-surface-variant': '#474554',
+        'light-outline': '#787586',
+        'light-outline-variant': '#C8C4D7',
+        'light-inverse-surface': '#31312C',
+        'light-inverse-on-surface': '#F3F0E9',
+        'light-inverse-primary': '#C6C0FF',
+        'dark-primary': '#C6C0FF',
+        'dark-on-primary': '#2700A1',
+        'dark-primary-container': '#5848D6',
+        'dark-on-primary-container': '#DBD6FF',
+        'dark-secondary': '#FFB4A9',
+        'dark-on-secondary': '#690002',
+        'dark-secondary-container': '#940D0C',
+        'dark-on-secondary-container': '#FF9F92',
+        'dark-tertiary': '#93CCFF',
+        'dark-on-tertiary': '#003351',
+        'dark-tertiary-container': '#00659A',
+        'dark-on-tertiary-container': '#BDDEFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131410',
+        'dark-on-background': '#E5E2DB',
+        'dark-surface': '#131410',
+        'dark-surface-dim': '#131410',
+        'dark-surface-bright': '#3A3935',
+        'dark-surface-container-lowest': '#0E0E0B',
+        'dark-surface-container-low': '#1C1C18',
+        'dark-surface-container': '#20201C',
+        'dark-surface-container-high': '#2A2A26',
+        'dark-surface-container-highest': '#353530',
+        'dark-on-surface': '#E5E2DB',
+        'dark-surface-variant': '#474554',
+        'dark-on-surface-variant': '#C8C4D7',
+        'dark-outline': '#928FA0',
+        'dark-outline-variant': '#474554',
+        'dark-inverse-surface': '#E5E2DB',
+        'dark-inverse-on-surface': '#31312C',
+        'dark-inverse-primary': '#5747D5',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.9px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.3px', fontWeight: '800' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '800' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '380ms',
+        'surface-exit': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.32, 0.72, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.32, 0.72, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .architectural-grid {
+      background-image:
+        linear-gradient(to right, rgba(20, 20, 22, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 22, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .liquid-card {
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 0.5px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.8),
+        inset 0 -0.5px 0.5px rgba(20, 20, 22, 0.08),
+        0 14px 34px -10px rgba(20, 20, 22, 0.14);
+    }
+    .glass-hero-coral {
+      background: linear-gradient(135deg, rgba(255, 107, 87, 0.92) 0%, rgba(255, 190, 61, 0.88) 58%, rgba(108, 92, 231, 0.78) 100%);
+    }
+    .glass-hero-violet {
+      background: linear-gradient(135deg, rgba(88, 72, 214, 0.94) 0%, rgba(2, 132, 199, 0.88) 60%, rgba(114, 176, 86, 0.82) 100%);
+    }
+    .glass-violet {
+      background: linear-gradient(145deg, rgba(88, 72, 214, 0.96), rgba(63, 42, 190, 0.94));
+    }
+    .glass-cyan {
+      background: linear-gradient(145deg, rgba(0, 98, 150, 0.96), rgba(0, 76, 117, 0.94));
+    }
+    .glass-marigold {
+      background: linear-gradient(145deg, rgba(255, 190, 61, 0.95), rgba(245, 166, 35, 0.90));
+    }
+    .glass-coral {
+      background: linear-gradient(145deg, rgba(185, 38, 30, 0.96), rgba(154, 28, 22, 0.94));
+    }
+    .nav-smoked-dock {
+      background: rgba(20, 20, 22, 0.90);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.22),
+        0 20px 44px -8px rgba(12, 12, 14, 0.45);
+    }
+    .detached-plus-orb {
+      background: linear-gradient(145deg, #FFFFFF 0%, #EAECEF 100%);
+      border: 0.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow:
+        0 0 28px rgba(255, 255, 255, 0.6),
+        0 16px 34px -6px rgba(20, 20, 22, 0.3),
+        inset 0 1.5px 1px rgba(255, 255, 255, 1);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-alabaster text-obsidian font-body antialiased selection:bg-violet/20">
+
+  <!-- Ambient Liquid Aura + Architectural Grid -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
+    <div class="absolute inset-0 bg-alabaster"></div>
+    <div class="absolute -top-24 -left-20 w-80 h-80 rounded-full bg-coral/30 blur-3xl"></div>
+    <div class="absolute top-1/3 -right-24 w-72 h-72 rounded-full bg-marigold/30 blur-3xl"></div>
+    <div class="absolute -bottom-24 left-6 w-80 h-80 rounded-full bg-violet/25 blur-3xl"></div>
+    <div class="absolute inset-0 architectural-grid"></div>
+  </div>
+
+  <!-- Main Mobile Shell -->
+  <div class="relative z-10 min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="mx-auto w-full max-w-md px-page-margin pt-gutter-xl pb-section flex flex-col gap-gutter-xl">
+
+      <!-- Top Header -->
+      <header class="flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-obsidian">PDF Studio</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-ink-secondary">
+            3 documents ready in local workspace
+          </p>
+        </div>
+
+        <button type="button" aria-label="Search imported PDFs" class="w-10 h-10 rounded-full hover:bg-obsidian/5 text-obsidian inline-flex items-center justify-center transition-transform duration-state-change ease-state-change active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">search</span>
+        </button>
+      </header>
+
+      <!-- Swipeable Recent PDFs Deck -->
+      <section aria-label="Recent documents" class="flex flex-col gap-gutter-sm">
+        <div class="flex gap-gutter-md overflow-x-auto snap-x snap-mandatory no-scrollbar rounded-xl pb-gutter-xs">
+
+          <!-- Hero Card 1 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="snap-center shrink-0 w-full rounded-xl p-gutter-sm liquid-card glass-hero-coral text-obsidian">
+            <div class="rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg min-h-48">
+              <header class="flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span data-design-text-token="label-sm" class="self-start px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest/90 font-label text-label-sm uppercase text-obsidian">
+                    Recent · Edited
+                  </span>
+                  <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-obsidian truncate mt-gutter-xs">
+                    Q4_Architecture_Spec.pdf
+                  </h2>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-obsidian/80 tabular-nums">
+                    12 pages · 2.4 MB · 10m ago
+                  </p>
+                </div>
+
+                <!-- Mini Document Sheet Thumbnail -->
+                <div class="w-14 h-20 rounded-sm bg-light-surface-container-lowest shadow-md p-gutter-xs flex flex-col gap-gutter-xs shrink-0" aria-hidden="true">
+                  <div class="h-1.5 w-8 rounded-full bg-coral/70"></div>
+                  <div class="h-1 w-full rounded-full bg-obsidian/20"></div>
+                  <div class="h-1 w-4/5 rounded-full bg-obsidian/15"></div>
+                  <div class="h-1 w-full rounded-full bg-obsidian/15"></div>
+                  <div class="mt-auto h-4 w-full rounded-sm bg-violet/15"></div>
+                </div>
+              </header>
+
+              <footer class="flex items-center justify-between gap-gutter-sm">
+                <button type="button" class="inline-flex items-center gap-gutter-sm min-h-11 px-gutter-lg rounded-full bg-obsidian text-light-on-primary shadow-md transition-transform duration-state-change ease-state-change active:scale-95">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit_document</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Open Studio</span>
+                </button>
+
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-obsidian/80 tabular-nums px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest/50">
+                  Page 3 / 12
+                </span>
+              </footer>
+            </div>
+          </article>
+
+          <!-- Hero Card 2 (Peek on swipe) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="snap-center shrink-0 w-full rounded-xl p-gutter-sm liquid-card glass-hero-violet text-light-on-primary">
+            <div class="rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-lg min-h-48">
+              <header class="flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span data-design-text-token="label-sm" class="self-start px-gutter-sm py-gutter-xs rounded bg-obsidian/40 font-label text-label-sm uppercase text-light-on-primary">
+                    Imported
+                  </span>
+                  <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-primary truncate mt-gutter-xs">
+                    Product_Lookbook_2026.pdf
+                  </h2>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-primary tabular-nums">
+                    24 pages · 6.8 MB · Yesterday
+                  </p>
+                </div>
+              </header>
+
+              <footer class="flex items-center justify-between gap-gutter-sm">
+                <button type="button" class="inline-flex items-center gap-gutter-sm min-h-11 px-gutter-lg rounded-full bg-light-surface-container-lowest text-obsidian shadow-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Resume Reading</span>
+                </button>
+              </footer>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Deck Pagination & All History Link -->
+        <div class="flex items-center justify-between px-gutter-xs">
+          <div class="flex items-center gap-gutter-xs" aria-hidden="true">
+            <span class="w-5 h-1.5 rounded-full bg-obsidian"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-obsidian/25"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-obsidian/25"></span>
+          </div>
+          <a href="#library" class="inline-flex items-center gap-gutter-xs min-h-8 px-gutter-sm rounded-full text-ink-secondary hover:text-obsidian">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">All History</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 2x2 Quick-Launch Bento Grid -->
+      <section aria-label="Quick PDF tools" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-obsidian">
+            Workspace Tools
+          </h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ink-secondary tabular-nums">More tools</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+          <!-- 1. Edit PDF -->
+          <a href="#edit" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-xl p-gutter-sm bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-surface-container-lowest shadow-sm text-obsidian transition-transform duration-state-change ease-state-change active:scale-95 hover:bg-light-surface-container-lowest block">
+            <div class="rounded-lg p-gutter-md flex flex-col justify-between min-h-32 h-full">
+              <header class="flex items-center justify-between gap-gutter-xs">
+                <span class="w-10 h-10 rounded-md bg-violet/15 text-light-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-headline-md" aria-hidden="true">dashboard_customize</span>
+                </span>
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container font-label text-label-sm uppercase text-ink-secondary">
+                  Sort
+                </span>
+              </header>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-obsidian">Edit PDF</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-ink-secondary">Reorder &amp; rotate</p>
+              </div>
+            </div>
+          </a>
+
+          <!-- 2. Compress -->
+          <a href="#compress" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-xl p-gutter-sm bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-surface-container-lowest shadow-sm text-obsidian transition-transform duration-state-change ease-state-change active:scale-95 hover:bg-light-surface-container-lowest block">
+            <div class="rounded-lg p-gutter-md flex flex-col justify-between min-h-32 h-full">
+              <header class="flex items-center justify-between gap-gutter-xs">
+                <span class="w-10 h-10 rounded-md bg-cyan/15 text-light-tertiary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-headline-md" aria-hidden="true">compress</span>
+                </span>
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container font-label text-label-sm uppercase text-ink-secondary">
+                  Optimize
+                </span>
+              </header>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-obsidian">Compress</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-ink-secondary">Shrink file size</p>
+              </div>
+            </div>
+          </a>
+
+          <!-- 3. Merge PDF -->
+          <a href="#merge" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-xl p-gutter-sm bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-surface-container-lowest shadow-sm text-obsidian transition-transform duration-state-change ease-state-change active:scale-95 hover:bg-light-surface-container-lowest block">
+            <div class="rounded-lg p-gutter-md flex flex-col justify-between min-h-32 h-full">
+              <header class="flex items-center justify-between gap-gutter-xs">
+                <span class="w-10 h-10 rounded-md bg-marigold/25 text-obsidian flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-headline-md" aria-hidden="true">call_merge</span>
+                </span>
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container font-label text-label-sm uppercase text-ink-secondary">
+                  Combine
+                </span>
+              </header>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-obsidian">Merge PDF</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-ink-secondary">Join multiple files</p>
+              </div>
+            </div>
+          </a>
+
+          <!-- 4. Watermark -->
+          <a href="#watermark" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-xl p-gutter-sm bg-light-surface-container-lowest/80 backdrop-blur-xl border border-light-surface-container-lowest shadow-sm text-obsidian transition-transform duration-state-change ease-state-change active:scale-95 hover:bg-light-surface-container-lowest block">
+            <div class="rounded-lg p-gutter-md flex flex-col justify-between min-h-32 h-full">
+              <header class="flex items-center justify-between gap-gutter-xs">
+                <span class="w-10 h-10 rounded-md bg-coral/15 text-light-secondary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-headline-md" aria-hidden="true">approval</span>
+                </span>
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container font-label text-label-sm uppercase text-ink-secondary">
+                  Stamp
+                </span>
+              </header>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-obsidian">Watermark</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-ink-secondary">Custom text stamp</p>
+              </div>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Bottom Spacer for Floating Dock Clearance -->
+      <div class="h-24" aria-hidden="true"></div>
+    </main>
+  </div>
+
+  <!-- Floating Smoked-Glass 3-Tab Pill Dock + Detached + Orb -->
+  <nav aria-label="Primary Navigation" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-gutter-xl">
+    <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" role="tablist" aria-label="Primary sections" class="nav-smoked-dock flex items-center gap-gutter-sm p-gutter-sm rounded-full">
+      <button role="tab" aria-selected="true" tabindex="0" class="min-w-16 h-14 px-gutter-lg rounded-full bg-light-surface-container-lowest/15 border border-light-surface-container-lowest/25 text-light-on-primary flex flex-col items-center justify-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </button>
+
+      <button role="tab" aria-selected="false" tabindex="-1" class="min-w-16 h-14 px-gutter-lg rounded-full text-light-on-primary/60 hover:text-light-on-primary flex flex-col items-center justify-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">folder</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Library</span>
+      </button>
+
+      <button role="tab" aria-selected="false" tabindex="-1" class="min-w-16 h-14 px-gutter-lg rounded-full text-light-on-primary/60 hover:text-light-on-primary flex flex-col items-center justify-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">visibility</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Studio</span>
+      </button>
+    </div>
+
+    <button type="button" aria-label="Open All PDF Tools" class="detached-plus-orb w-16 h-16 rounded-full flex items-center justify-center text-obsidian shrink-0 transition-transform duration-state-change ease-state-change active:scale-95">
+      <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">add</span>
+    </button>
+  </nav>
+
+
+
+</body></html>

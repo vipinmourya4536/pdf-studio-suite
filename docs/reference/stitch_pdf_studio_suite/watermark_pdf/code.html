@@ -1,0 +1,259 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Studio — Watermark</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#F4F1EA',
+            obsidian: '#141416',
+            inkMuted: '#4E5058',
+            violet: '#3F2ABE',
+            coral: '#B4281F',
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      overflow: hidden; white-space: nowrap; vertical-align: middle;
+    }
+    .architectural-grid {
+      background-image:
+        linear-gradient(to right, rgba(20, 20, 22, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 22, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .liquid-card {
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 0.5px solid rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.8), 0 14px 34px -10px rgba(20, 20, 22, 0.12);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #E2DDD2;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #141416;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(20, 20, 22, 0.25);
+      margin-top: -6px;
+    }
+  </style>
+</head>
+<body class="bg-alabaster text-obsidian font-sans antialiased min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <!-- Ambient Aura + Grid -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
+    <div class="absolute inset-0 bg-alabaster"></div>
+    <div class="absolute -top-24 -right-20 w-72 h-72 rounded-full bg-violet/20 blur-3xl"></div>
+    <div class="absolute bottom-10 -left-20 w-72 h-72 rounded-full bg-coral/15 blur-3xl"></div>
+    <div class="absolute inset-0 architectural-grid"></div>
+  </div>
+
+  <div class="relative z-10 min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="mx-auto w-full max-w-md px-4 pt-5 pb-28 flex flex-col gap-4">
+      <!-- Header -->
+      <header class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" aria-label="Back" class="w-10 h-10 rounded-full bg-white/85 border border-white flex items-center justify-center text-obsidian shadow-sm shrink-0">
+            <span class="material-symbols-outlined text-xl">chevron_left</span>
+          </button>
+          <div class="min-w-0">
+            <h1 class="font-extrabold text-xl text-obsidian">Watermark</h1>
+            <p class="text-xs font-semibold text-inkMuted truncate">Q4_Architecture_Spec.pdf</p>
+          </div>
+        </div>
+        <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-white/85 border border-white text-obsidian shadow-sm shrink-0">24 pages</span>
+      </header>
+
+      <!-- Live PDF Page Preview + 3x3 Anchor Grid -->
+      <section aria-label="Live watermark preview and anchor" class="liquid-card bg-white rounded-2xl p-4 grid grid-cols-12 gap-3 items-center">
+        <div class="col-span-7 relative h-44 bg-white border border-obsidian/10 rounded-xl shadow-sm p-3 flex flex-col gap-2 overflow-hidden">
+          <!-- Simulated PDF Content Lines -->
+          <div class="h-2.5 w-1/2 rounded-full bg-obsidian/20"></div>
+          <div class="h-1.5 w-full rounded-full bg-obsidian/15 mt-1"></div>
+          <div class="h-1.5 w-5/6 rounded-full bg-obsidian/15"></div>
+          <div class="h-1.5 w-full rounded-full bg-obsidian/15"></div>
+          <div class="h-1.5 w-2/3 rounded-full bg-obsidian/15"></div>
+          <div class="h-7 w-full rounded-lg bg-alabaster/80 border border-obsidian/5 mt-1"></div>
+          <div class="h-1.5 w-4/5 rounded-full bg-obsidian/15 mt-1"></div>
+
+          <!-- Live Watermark Overlay -->
+          <div id="wmPreviewWrap" class="absolute inset-0 p-2 flex items-center justify-center pointer-events-none select-none">
+            <span id="wmPreviewText" class="font-extrabold text-base tracking-widest uppercase transition-all duration-200" style="color: #141416; opacity: 0.7; transform: rotate(-24deg);">
+              CONFIDENTIAL
+            </span>
+          </div>
+        </div>
+
+        <!-- 3x3 Anchor Grid (Matches attached reference) -->
+        <div class="col-span-5 flex flex-col gap-1.5">
+          <span class="font-mono text-[11px] font-bold text-inkMuted text-center">Anchor</span>
+          <div class="grid grid-cols-3 gap-1 bg-alabaster p-1.5 rounded-xl border border-obsidian/10">
+            <button type="button" data-pos="items-start justify-start" aria-label="Top left" class="wm-anchor h-8 rounded-lg bg-white text-obsidian text-xs font-bold hover:bg-obsidian/5 transition-colors">↖</button>
+            <button type="button" data-pos="items-start justify-center" aria-label="Top center" class="wm-anchor h-8 rounded-lg bg-white text-obsidian text-xs font-bold hover:bg-obsidian/5 transition-colors">↑</button>
+            <button type="button" data-pos="items-start justify-end" aria-label="Top right" class="wm-anchor h-8 rounded-lg bg-white text-obsidian text-xs font-bold hover:bg-obsidian/5 transition-colors">↗</button>
+            <button type="button" data-pos="items-center justify-start" aria-label="Middle left" class="wm-anchor h-8 rounded-lg bg-white text-obsidian text-xs font-bold hover:bg-obsidian/5 transition-colors">←</button>
+            <button type="button" data-pos="items-center justify-center" aria-label="Center" class="wm-anchor h-8 rounded-lg bg-coral text-white text-xs font-bold transition-colors">•</button>
+            <button type="button" data-pos="items-center justify-end" aria-label="Middle right" class="wm-anchor h-8 rounded-lg bg-white text-obsidian text-xs font-bold hover:bg-obsidian/5 transition-colors">→</button>
+            <button type="button" data-pos="items-end justify-start" aria-label="Bottom left" class="wm-anchor h-8 rounded-lg bg-white text-obsidian text-xs font-bold hover:bg-obsidian/5 transition-colors">↙</button>
+            <button type="button" data-pos="items-end justify-center" aria-label="Bottom center" class="wm-anchor h-8 rounded-lg bg-white text-obsidian text-xs font-bold hover:bg-obsidian/5 transition-colors">↓</button>
+            <button type="button" data-pos="items-end justify-end" aria-label="Bottom right" class="wm-anchor h-8 rounded-lg bg-white text-obsidian text-xs font-bold hover:bg-obsidian/5 transition-colors">↘</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Watermark Controls Card -->
+      <section aria-label="Watermark settings" class="liquid-card bg-white/90 rounded-2xl p-4 flex flex-col gap-3.5">
+        <!-- Type Switcher: Text vs Image -->
+        <div class="grid grid-cols-2 gap-1.5 bg-alabaster p-1 rounded-xl">
+          <button type="button" data-wtype="text" class="wm-type h-8 rounded-lg bg-obsidian text-white font-bold text-xs">Text Stamp</button>
+          <button type="button" data-wtype="image" class="wm-type h-8 rounded-lg text-inkMuted font-bold text-xs hover:text-obsidian">Image Logo</button>
+        </div>
+
+        <!-- Text Input + Quick Presets -->
+        <div class="flex flex-col gap-2">
+          <label for="wmInput" class="text-xs font-bold text-obsidian">Stamp Text</label>
+          <input id="wmInput" type="text" value="CONFIDENTIAL" class="w-full h-10 px-3 rounded-xl bg-alabaster border border-obsidian/10 text-sm font-bold text-obsidian focus:outline-none focus-visible:ring-2 focus-visible:ring-violet">
+          <div class="flex items-center gap-1.5 overflow-x-auto">
+            <button type="button" data-stamp="CONFIDENTIAL" class="wm-chip h-7 px-2.5 rounded-lg bg-alabaster text-[11px] font-mono font-bold text-obsidian hover:bg-obsidian hover:text-white transition-colors shrink-0">CONFIDENTIAL</button>
+            <button type="button" data-stamp="DRAFT" class="wm-chip h-7 px-2.5 rounded-lg bg-alabaster text-[11px] font-mono font-bold text-obsidian hover:bg-obsidian hover:text-white transition-colors shrink-0">DRAFT</button>
+            <button type="button" data-stamp="INTERNAL" class="wm-chip h-7 px-2.5 rounded-lg bg-alabaster text-[11px] font-mono font-bold text-obsidian hover:bg-obsidian hover:text-white transition-colors shrink-0">INTERNAL</button>
+          </div>
+        </div>
+
+        <!-- Placement Buttons (Simple 3-button row) -->
+        <div class="flex flex-col gap-1.5">
+          <span class="text-xs font-bold text-obsidian">Placement</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-rot="-24" class="wm-pos h-9 rounded-xl bg-obsidian text-white font-bold text-xs">Diagonal</button>
+            <button type="button" data-rot="0" class="wm-pos h-9 rounded-xl bg-alabaster text-obsidian font-bold text-xs hover:bg-obsidian/10">Center</button>
+            <button type="button" data-rot="-15" class="wm-pos h-9 rounded-xl bg-alabaster text-obsidian font-bold text-xs hover:bg-obsidian/10">Tiled</button>
+          </div>
+        </div>
+
+        <!-- Color Swatches & Opacity Slider -->
+        <div class="flex items-center justify-between gap-4 pt-1">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-obsidian">Color</span>
+            <button type="button" data-color="#141416" aria-label="Obsidian color" class="wm-color w-6 h-6 rounded-full bg-obsidian ring-2 ring-offset-2 ring-obsidian"></button>
+            <button type="button" data-color="#B4281F" aria-label="Coral color" class="wm-color w-6 h-6 rounded-full bg-coral"></button>
+            <button type="button" data-color="#3F2ABE" aria-label="Violet color" class="wm-color w-6 h-6 rounded-full bg-violet"></button>
+          </div>
+
+          <div class="flex items-center gap-2 flex-1 max-w-[160px]">
+            <label for="wmOpacity" class="text-xs font-bold text-obsidian shrink-0">Opacity</label>
+            <input id="wmOpacity" type="range" min="10" max="80" value="55" class="w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-violet rounded-full">
+            <span id="wmOpVal" class="font-mono text-[11px] font-bold text-inkMuted w-8 text-right">55%</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Red-Gradiented Pill CTA -->
+  <nav aria-label="Apply watermark" class="fixed bottom-5 left-0 right-0 z-30 flex justify-center px-4 pointer-events-none">
+    <button type="button" class="pointer-events-auto h-16 px-8 rounded-full bg-gradient-to-r from-coral to-violet text-white border border-white/25 font-bold text-sm shadow-xl flex items-center justify-center gap-2.5 hover:brightness-110 transition-all active:scale-95">
+      <span class="material-symbols-outlined text-lg">approval</span>
+      <span>Apply Watermark</span>
+      <span class="font-mono text-xs px-2 py-0.5 rounded-full bg-obsidian/45 text-white">24p</span>
+    </button>
+  </nav>
+
+  <script>
+    (function () {
+      const input = document.getElementById('wmInput');
+      const preview = document.getElementById('wmPreviewText');
+      const opacity = document.getElementById('wmOpacity');
+      const opVal = document.getElementById('wmOpVal');
+
+      input.addEventListener('input', () => {
+        preview.textContent = input.value || 'WATERMARK';
+      });
+
+      document.querySelectorAll('.wm-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          input.value = chip.dataset.stamp;
+          preview.textContent = chip.dataset.stamp;
+        });
+      });
+
+      document.querySelectorAll('.wm-type').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.wm-type').forEach((b) => {
+            b.classList.remove('bg-obsidian', 'text-white');
+            b.classList.add('text-inkMuted');
+          });
+          btn.classList.add('bg-obsidian', 'text-white');
+          btn.classList.remove('text-inkMuted');
+        });
+      });
+
+      document.querySelectorAll('.wm-pos').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.wm-pos').forEach((b) => {
+            b.classList.remove('bg-obsidian', 'text-white');
+            b.classList.add('bg-alabaster', 'text-obsidian');
+          });
+          btn.classList.remove('bg-alabaster', 'text-obsidian');
+          btn.classList.add('bg-obsidian', 'text-white');
+          preview.style.transform = 'rotate(' + btn.dataset.rot + 'deg)';
+        });
+      });
+
+      document.querySelectorAll('.wm-color').forEach((sw) => {
+        sw.addEventListener('click', () => {
+          document.querySelectorAll('.wm-color').forEach((s) => s.classList.remove('ring-2', 'ring-offset-2', 'ring-obsidian'));
+          sw.classList.add('ring-2', 'ring-offset-2', 'ring-obsidian');
+          preview.style.color = sw.dataset.color;
+        });
+      });
+
+      document.querySelectorAll('.wm-anchor').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.wm-anchor').forEach((b) => {
+            b.classList.remove('bg-coral', 'text-white');
+            b.classList.add('bg-white', 'text-obsidian');
+          });
+          btn.classList.remove('bg-white', 'text-obsidian');
+          btn.classList.add('bg-coral', 'text-white');
+          document.getElementById('wmPreviewWrap').className = 'absolute inset-0 p-2 flex pointer-events-none select-none ' + btn.dataset.pos;
+        });
+      });
+
+      opacity.addEventListener('input', () => {
+        const v = opacity.value;
+        opVal.textContent = v + '%';
+        preview.style.opacity = v / 100;
+      });
+    })();
+  </script>
+
+
+</body></html>

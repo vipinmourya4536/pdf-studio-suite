@@ -1,0 +1,4521 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>PDF Studio — Colorful Liquid Glass PDF Workspace</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: [
+              '-apple-system',
+              'BlinkMacSystemFont',
+              '"SF Pro Display"',
+              '"Plus Jakarta Sans"',
+              'system-ui',
+              'sans-serif',
+            ],
+            mono: [
+              '"JetBrains Mono"',
+              'ui-monospace',
+              'SFMono-Regular',
+              'Menlo',
+              'monospace',
+            ],
+          },
+          colors: {
+            alabaster: '#F4F1EA',
+            obsidian: '#141416',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- PDF.js & pdf-lib -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+
+  <style data-stitch-css-vh="c475cde928cad4ae===
+    /* ==========================================================================
+       1. DESIGN TOKENS: APPLE LIQUID GLASS + EMIL KOWALSKI MOTION CURVES
+       ========================================================================== */
+    :root {
+      --bg-alabaster: #F4F1EA;
+      --ink-obsidian: #141416;
+      --ink-secondary: #585A62;
+
+      --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --radius-outer: 28px;
+      --radius-inner: 20px;
+      --radius-nested: 12px;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      background-color: var(--bg-alabaster);
+      color: var(--ink-obsidian);
+      font-family: -apple-system, BlinkMacSystemFont, &#39;SF Pro Display&#39;, &#39;Plus Jakarta Sans&#39;, system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .display-title {
+      letter-spacing: -0.035em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: &#34;tnum&#34; 1;
+    }
+
+    /* Architectural 2.5% Hairline Grid Overlay */
+    .architectural-grid {
+      background-image:
+        linear-gradient(to right, rgba(20, 20, 22, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 22, 0.025) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .card-hairline-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* GPU-Composited Ambient Liquid Mesh Drifts */
+    @keyframes meshDriftCoral {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(38px, 28px, 0) scale(1.06); }
+    }
+    @keyframes meshDriftGold {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-42px, -30px, 0) scale(1.05); }
+    }
+    @keyframes meshDriftViolet {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(28px, -36px, 0) scale(1.07); }
+    }
+
+    .aura-coral { animation: meshDriftCoral 24s ease-in-out infinite; will-change: transform; }
+    .aura-gold { animation: meshDriftGold 28s ease-in-out infinite; will-change: transform; }
+    .aura-violet { animation: meshDriftViolet 26s ease-in-out infinite; will-change: transform; }
+
+    /* ==========================================================================
+       2. CHROMATIC LIQUID GLASS SURFACES &amp; SPECULAR RIM HIGHLIGHTS
+       ========================================================================== */
+    .liquid-card {
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 0.5px solid rgba(255, 255, 255, 0.68);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.78),
+        inset 0 -0.5px 0.5px rgba(20, 20, 22, 0.08),
+        0 14px 34px -10px rgba(20, 20, 22, 0.14);
+      transition: transform 180ms var(--ease-spring), opacity 220ms var(--ease-ios);
+      will-change: transform;
+    }
+
+    .tactile-press {
+      transition: transform 160ms var(--ease-spring), opacity 180ms var(--ease-ios);
+      will-change: transform;
+    }
+    .tactile-press:active {
+      transform: scale(0.965);
+    }
+
+    /* Jewel-Toned Liquid Glass Tints */
+    .glass-hero-coral {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 107, 87, 0.90) 0%,
+        rgba(255, 190, 61, 0.86) 58%,
+        rgba(108, 92, 231, 0.76) 100%
+      );
+    }
+
+    .glass-hero-violet {
+      background: linear-gradient(
+        135deg,
+        rgba(108, 92, 231, 0.90) 0%,
+        rgba(56, 189, 248, 0.84) 60%,
+        rgba(114, 176, 86, 0.76) 100%
+      );
+    }
+
+    .glass-hero-gold {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 190, 61, 0.92) 0%,
+        rgba(114, 176, 86, 0.84) 60%,
+        rgba(56, 189, 248, 0.78) 100%
+      );
+    }
+
+    .glass-violet {
+      background: linear-gradient(145deg, rgba(108, 92, 231, 0.92), rgba(88, 72, 214, 0.85));
+    }
+
+    .glass-marigold {
+      background: linear-gradient(145deg, rgba(255, 190, 61, 0.93), rgba(245, 166, 35, 0.87));
+    }
+
+    .glass-coral {
+      background: linear-gradient(145deg, rgba(255, 107, 87, 0.92), rgba(235, 77, 75, 0.85));
+    }
+
+    .glass-cyan {
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.92), rgba(14, 165, 233, 0.85));
+    }
+
+    .glass-sage {
+      background: linear-gradient(145deg, rgba(114, 176, 86, 0.92), rgba(92, 154, 66, 0.85));
+    }
+
+    .glass-obsidian {
+      background: linear-gradient(145deg, rgba(24, 25, 30, 0.92), rgba(38, 37, 42, 0.88));
+      border: 0.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
+        0 14px 34px -10px rgba(20, 20, 22, 0.28);
+    }
+
+    .glass-alabaster {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 0.5px solid rgba(255, 255, 255, 0.86);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.95),
+        0 10px 28px -8px rgba(20, 20, 22, 0.08);
+    }
+
+    /* ==========================================================================
+       3. VAUL-STYLE BACKGROUND DEPTH RECESSION &amp; UNIVERSAL + ACTION SHEET
+       ========================================================================== */
+    #app-shell {
+      transform-origin: top center;
+      transition:
+        transform 420ms var(--ease-ios),
+        border-radius 420ms var(--ease-ios),
+        opacity 320ms var(--ease-ios);
+      will-change: transform;
+    }
+
+    body.sheet-open #app-shell {
+      transform: scale(0.965) translate3d(0, 6px, 0);
+      border-radius: 28px;
+      opacity: 0.88;
+      pointer-events: none;
+    }
+
+    #action-sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 340ms var(--ease-ios);
+      will-change: opacity;
+    }
+    #action-sheet-backdrop.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #action-sheet-drawer {
+      transform: translate3d(-50%, 108%, 0);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 440ms var(--ease-ios),
+        opacity 280ms var(--ease-ios);
+      will-change: transform, opacity;
+    }
+    #action-sheet-drawer.is-visible {
+      transform: translate3d(-50%, 0, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #action-sheet-drawer.is-dragging {
+      transition: none !important;
+    }
+
+    /* ==========================================================================
+       4. SMOKED-GLASS 3-TAB PILL DOCK + GLIDING CAPSULE + DETACHED + ORB
+       ========================================================================== */
+    .nav-smoked-dock {
+      height: 70px;
+      padding: 8px;
+      border-radius: 9999px;
+      background: rgba(20, 20, 22, 0.88);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.22),
+        0 20px 44px -8px rgba(12, 12, 14, 0.45);
+    }
+
+    #nav-gliding-capsule {
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      left: 0;
+      height: 54px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 0.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.32),
+        0 4px 12px rgba(0, 0, 0, 0.22);
+      transition:
+        transform 380ms var(--ease-ios),
+        width 380ms var(--ease-ios);
+      will-change: transform, width;
+      pointer-events: none;
+    }
+
+    .dock-tab-trigger {
+      position: relative;
+      z-index: 1;
+      height: 54px;
+      min-width: 74px;
+      color: rgba(255, 255, 255, 0.56);
+      transition: color 240ms var(--ease-ios), transform 160ms var(--ease-spring);
+    }
+    .dock-tab-trigger.is-active {
+      color: #FFFFFF;
+    }
+    .dock-tab-trigger:active {
+      transform: scale(0.95);
+    }
+
+    .detached-plus-orb {
+      width: 70px;
+      height: 70px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, #FFFFFF 0%, #EAECEF 100%);
+      border: 0.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow:
+        0 0 32px rgba(255, 255, 255, 0.62),
+        0 16px 34px -6px rgba(20, 20, 22, 0.32),
+        0 4px 12px rgba(20, 20, 22, 0.12),
+        inset 0 1.5px 1px rgba(255, 255, 255, 1);
+      transition: transform 280ms var(--ease-spring), opacity 220ms var(--ease-ios);
+      will-change: transform;
+    }
+    .detached-plus-orb:active {
+      transform: scale(0.92);
+    }
+    .detached-plus-orb svg {
+      transition: transform 380ms var(--ease-spring);
+      will-change: transform;
+    }
+    .detached-plus-orb.is-open svg {
+      transform: rotate(45deg);
+    }
+
+    /* ==========================================================================
+       4B. STUDIO MORPHING BOTTOM TOOL DOCK &amp; FULL-SCREEN MINIMIZE STATES
+       ========================================================================== */
+    #primary-bottom-nav {
+      transition:
+        transform 380ms var(--ease-ios),
+        opacity 260ms var(--ease-ios);
+      will-change: transform, opacity;
+    }
+    #primary-bottom-nav.is-hidden {
+      transform: translate3d(-50%, 140%, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #studio-bottom-dock {
+      transform: translate3d(-50%, 140%, 0);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 400ms var(--ease-ios),
+        opacity 280ms var(--ease-ios);
+      will-change: transform, opacity;
+    }
+    #studio-bottom-dock.is-visible {
+      transform: translate3d(-50%, 0, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #studio-bottom-dock.is-minimized {
+      transform: translate3d(-50%, 140%, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #studio-restore-pill {
+      transform: translate3d(0, 140%, 0) scale(0.9);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 360ms var(--ease-spring),
+        opacity 240ms var(--ease-ios);
+      will-change: transform, opacity;
+    }
+    #studio-restore-pill.is-visible {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #studio-topbar {
+      transition:
+        transform 340ms var(--ease-ios),
+        opacity 240ms var(--ease-ios);
+      will-change: transform, opacity;
+    }
+    body.studio-fullscreen #studio-topbar {
+      transform: translate3d(0, -110%, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .studio-tool-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.65);
+      transition:
+        background-color 200ms var(--ease-ios),
+        color 200ms var(--ease-ios),
+        transform 160ms var(--ease-spring);
+      shrink: 0;
+    }
+    .studio-tool-btn:active {
+      transform: scale(0.92);
+    }
+    .studio-tool-btn.is-active {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.35);
+    }
+
+    /* ==========================================================================
+       5. SONNER-STYLE STACKED FLOATING TOASTS &amp; DRAG-AND-DROP PAGE SORTER
+       ========================================================================== */
+    .sonner-toast {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      transform: translate3d(-50%, -18px, 0) scale(0.92);
+      opacity: 0;
+      transition:
+        transform 380ms var(--ease-spring),
+        opacity 260ms var(--ease-ios);
+      will-change: transform, opacity;
+    }
+
+    .sorter-page-card {
+      transition: transform 180ms var(--ease-spring), box-shadow 180ms var(--ease-ios), border-color 180ms var(--ease-ios);
+      user-select: none;
+    }
+    .sorter-page-card.is-dragging {
+      opacity: 0.42;
+      transform: scale(0.94);
+    }
+    .sorter-page-card.is-drop-target {
+      border-color: #6C5CE7 !important;
+      box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.35), 0 12px 24px rgba(20, 20, 22, 0.16);
+      transform: scale(1.03);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(20, 20, 22, 0.16);
+      border-radius: 9999px;
+    }
+  ">
+    /* ==========================================================================
+       1. DESIGN TOKENS: APPLE LIQUID GLASS + EMIL KOWALSKI MOTION CURVES
+       ========================================================================== */
+    :root {
+      --bg-alabaster: #F4F1EA;
+      --ink-obsidian: #141416;
+      --ink-secondary: #585A62;
+
+      --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --radius-outer: 28px;
+      --radius-inner: 20px;
+      --radius-nested: 12px;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      background-color: var(--bg-alabaster);
+      color: var(--ink-obsidian);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 884px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .display-title {
+      letter-spacing: -0.035em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    /* Architectural 2.5% Hairline Grid Overlay */
+    .architectural-grid {
+      background-image:
+        linear-gradient(to right, rgba(20, 20, 22, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 22, 0.025) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .card-hairline-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* GPU-Composited Ambient Liquid Mesh Drifts */
+    @keyframes meshDriftCoral {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(38px, 28px, 0) scale(1.06); }
+    }
+    @keyframes meshDriftGold {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-42px, -30px, 0) scale(1.05); }
+    }
+    @keyframes meshDriftViolet {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(28px, -36px, 0) scale(1.07); }
+    }
+
+    .aura-coral { animation: meshDriftCoral 24s ease-in-out infinite; will-change: transform; }
+    .aura-gold { animation: meshDriftGold 28s ease-in-out infinite; will-change: transform; }
+    .aura-violet { animation: meshDriftViolet 26s ease-in-out infinite; will-change: transform; }
+
+    /* ==========================================================================
+       2. CHROMATIC LIQUID GLASS SURFACES & SPECULAR RIM HIGHLIGHTS
+       ========================================================================== */
+    .liquid-card {
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 0.5px solid rgba(255, 255, 255, 0.68);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.78),
+        inset 0 -0.5px 0.5px rgba(20, 20, 22, 0.08),
+        0 14px 34px -10px rgba(20, 20, 22, 0.14);
+      transition: transform 180ms var(--ease-spring), opacity 220ms var(--ease-ios);
+      will-change: transform;
+    }
+
+    .tactile-press {
+      transition: transform 160ms var(--ease-spring), opacity 180ms var(--ease-ios);
+      will-change: transform;
+    }
+    .tactile-press:active {
+      transform: scale(0.965);
+    }
+
+    /* Jewel-Toned Liquid Glass Tints */
+    .glass-hero-coral {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 107, 87, 0.90) 0%,
+        rgba(255, 190, 61, 0.86) 58%,
+        rgba(108, 92, 231, 0.76) 100%
+      );
+    }
+
+    .glass-hero-violet {
+      background: linear-gradient(
+        135deg,
+        rgba(108, 92, 231, 0.90) 0%,
+        rgba(56, 189, 248, 0.84) 60%,
+        rgba(114, 176, 86, 0.76) 100%
+      );
+    }
+
+    .glass-hero-gold {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 190, 61, 0.92) 0%,
+        rgba(114, 176, 86, 0.84) 60%,
+        rgba(56, 189, 248, 0.78) 100%
+      );
+    }
+
+    .glass-violet {
+      background: linear-gradient(145deg, rgba(108, 92, 231, 0.92), rgba(88, 72, 214, 0.85));
+    }
+
+    .glass-marigold {
+      background: linear-gradient(145deg, rgba(255, 190, 61, 0.93), rgba(245, 166, 35, 0.87));
+    }
+
+    .glass-coral {
+      background: linear-gradient(145deg, rgba(255, 107, 87, 0.92), rgba(235, 77, 75, 0.85));
+    }
+
+    .glass-cyan {
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.92), rgba(14, 165, 233, 0.85));
+    }
+
+    .glass-sage {
+      background: linear-gradient(145deg, rgba(114, 176, 86, 0.92), rgba(92, 154, 66, 0.85));
+    }
+
+    .glass-obsidian {
+      background: linear-gradient(145deg, rgba(24, 25, 30, 0.92), rgba(38, 37, 42, 0.88));
+      border: 0.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
+        0 14px 34px -10px rgba(20, 20, 22, 0.28);
+    }
+
+    .glass-alabaster {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 0.5px solid rgba(255, 255, 255, 0.86);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.95),
+        0 10px 28px -8px rgba(20, 20, 22, 0.08);
+    }
+
+    /* ==========================================================================
+       3. VAUL-STYLE BACKGROUND DEPTH RECESSION & UNIVERSAL + ACTION SHEET
+       ========================================================================== */
+    #app-shell {
+      transform-origin: top center;
+      transition:
+        transform 420ms var(--ease-ios),
+        border-radius 420ms var(--ease-ios),
+        opacity 320ms var(--ease-ios);
+      will-change: transform;
+    }
+
+    body.sheet-open #app-shell {
+      transform: scale(0.965) translate3d(0, 6px, 0);
+      border-radius: 28px;
+      opacity: 0.88;
+      pointer-events: none;
+    }
+
+    #action-sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 340ms var(--ease-ios);
+      will-change: opacity;
+    }
+    #action-sheet-backdrop.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #action-sheet-drawer {
+      transform: translate3d(-50%, 108%, 0);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 440ms var(--ease-ios),
+        opacity 280ms var(--ease-ios);
+      will-change: transform, opacity;
+    }
+    #action-sheet-drawer.is-visible {
+      transform: translate3d(-50%, 0, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #action-sheet-drawer.is-dragging {
+      transition: none !important;
+    }
+
+    /* ==========================================================================
+       4. SMOKED-GLASS 3-TAB PILL DOCK + GLIDING CAPSULE + DETACHED + ORB
+       ========================================================================== */
+    .nav-smoked-dock {
+      height: 70px;
+      padding: 8px;
+      border-radius: 9999px;
+      background: rgba(20, 20, 22, 0.88);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.22),
+        0 20px 44px -8px rgba(12, 12, 14, 0.45);
+    }
+
+    #nav-gliding-capsule {
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      left: 0;
+      height: 54px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 0.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.32),
+        0 4px 12px rgba(0, 0, 0, 0.22);
+      transition:
+        transform 380ms var(--ease-ios),
+        width 380ms var(--ease-ios);
+      will-change: transform, width;
+      pointer-events: none;
+    }
+
+    .dock-tab-trigger {
+      position: relative;
+      z-index: 1;
+      height: 54px;
+      min-width: 74px;
+      color: rgba(255, 255, 255, 0.56);
+      transition: color 240ms var(--ease-ios), transform 160ms var(--ease-spring);
+    }
+    .dock-tab-trigger.is-active {
+      color: #FFFFFF;
+    }
+    .dock-tab-trigger:active {
+      transform: scale(0.95);
+    }
+
+    .detached-plus-orb {
+      width: 70px;
+      height: 70px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, #FFFFFF 0%, #EAECEF 100%);
+      border: 0.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow:
+        0 0 32px rgba(255, 255, 255, 0.62),
+        0 16px 34px -6px rgba(20, 20, 22, 0.32),
+        0 4px 12px rgba(20, 20, 22, 0.12),
+        inset 0 1.5px 1px rgba(255, 255, 255, 1);
+      transition: transform 280ms var(--ease-spring), opacity 220ms var(--ease-ios);
+      will-change: transform;
+    }
+    .detached-plus-orb:active {
+      transform: scale(0.92);
+    }
+    .detached-plus-orb svg {
+      transition: transform 380ms var(--ease-spring);
+      will-change: transform;
+    }
+    .detached-plus-orb.is-open svg {
+      transform: rotate(45deg);
+    }
+
+    /* ==========================================================================
+       4B. STUDIO MORPHING BOTTOM TOOL DOCK & FULL-SCREEN MINIMIZE STATES
+       ========================================================================== */
+    #primary-bottom-nav {
+      transition:
+        transform 380ms var(--ease-ios),
+        opacity 260ms var(--ease-ios);
+      will-change: transform, opacity;
+    }
+    #primary-bottom-nav.is-hidden {
+      transform: translate3d(-50%, 140%, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #studio-bottom-dock {
+      transform: translate3d(-50%, 140%, 0);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 400ms var(--ease-ios),
+        opacity 280ms var(--ease-ios);
+      will-change: transform, opacity;
+    }
+    #studio-bottom-dock.is-visible {
+      transform: translate3d(-50%, 0, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #studio-bottom-dock.is-minimized {
+      transform: translate3d(-50%, 140%, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #studio-restore-pill {
+      transform: translate3d(0, 140%, 0) scale(0.9);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 360ms var(--ease-spring),
+        opacity 240ms var(--ease-ios);
+      will-change: transform, opacity;
+    }
+    #studio-restore-pill.is-visible {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #studio-topbar {
+      transition:
+        transform 340ms var(--ease-ios),
+        opacity 240ms var(--ease-ios);
+      will-change: transform, opacity;
+    }
+    body.studio-fullscreen #studio-topbar {
+      transform: translate3d(0, -110%, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .studio-tool-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.65);
+      transition:
+        background-color 200ms var(--ease-ios),
+        color 200ms var(--ease-ios),
+        transform 160ms var(--ease-spring);
+      shrink: 0;
+    }
+    .studio-tool-btn:active {
+      transform: scale(0.92);
+    }
+    .studio-tool-btn.is-active {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.35);
+    }
+
+    /* ==========================================================================
+       5. SONNER-STYLE STACKED FLOATING TOASTS & DRAG-AND-DROP PAGE SORTER
+       ========================================================================== */
+    .sonner-toast {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      transform: translate3d(-50%, -18px, 0) scale(0.92);
+      opacity: 0;
+      transition:
+        transform 380ms var(--ease-spring),
+        opacity 260ms var(--ease-ios);
+      will-change: transform, opacity;
+    }
+
+    .sorter-page-card {
+      transition: transform 180ms var(--ease-spring), box-shadow 180ms var(--ease-ios), border-color 180ms var(--ease-ios);
+      user-select: none;
+    }
+    .sorter-page-card.is-dragging {
+      opacity: 0.42;
+      transform: scale(0.94);
+    }
+    .sorter-page-card.is-drop-target {
+      border-color: #6C5CE7 !important;
+      box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.35), 0 12px 24px rgba(20, 20, 22, 0.16);
+      transform: scale(1.03);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(20, 20, 22, 0.16);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="selection:bg-[#6C5CE7]/20 selection:text-[#141416]">
+
+  <!-- ==========================================================================
+       AMBIENT EDITORIAL ALABASTER CANVAS + DRIFTING LIQUID AURA + 2.5% GRID
+       ========================================================================== -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
+    <div class="absolute inset-0 bg-[#F4F1EA]"></div>
+
+    <div class="aura-coral absolute -top-28 -left-24 w-[26rem] h-[26rem] sm:w-[34rem] sm:h-[34rem] rounded-full opacity-45 blur-[100px]" style="background: radial-gradient(circle, #FF6B57 0%, rgba(255, 107, 87, 0) 70%);"></div>
+
+    <div class="aura-gold absolute top-[26%] -right-28 w-[24rem] h-[24rem] sm:w-[32rem] sm:h-[32rem] rounded-full opacity-45 blur-[100px]" style="background: radial-gradient(circle, #FFBE3D 0%, rgba(255, 190, 61, 0) 70%);"></div>
+
+    <div class="aura-violet absolute -bottom-32 left-[8%] w-[26rem] h-[26rem] sm:w-[36rem] sm:h-[36rem] rounded-full opacity-35 blur-[105px]" style="background: radial-gradient(circle, #6C5CE7 0%, rgba(108, 92, 231, 0) 70%);"></div>
+
+    <div class="aura-coral absolute bottom-[16%] right-[6%] w-[20rem] h-[20rem] rounded-full opacity-35 blur-[95px]" style="background: radial-gradient(circle, #38BDF8 0%, rgba(56, 189, 248, 0) 70%);"></div>
+
+    <div class="absolute inset-0 architectural-grid"></div>
+  </div>
+
+  <!-- ==========================================================================
+       SONNER-STYLE STACKED FLOATING TOASTS
+       ========================================================================== -->
+  <div id="sonner-toaster" role="status" aria-live="polite" class="fixed top-4 left-0 right-0 z-50 pointer-events-none h-24">
+  </div>
+
+  <!-- ==========================================================================
+       GLOBAL DRAG & DROP GLASS OVERLAY
+       ========================================================================== -->
+  <div id="global-drop-overlay" class="fixed inset-0 z-50 hidden items-center justify-center p-6 bg-[#F4F1EA]/80 backdrop-blur-2xl">
+    <div class="liquid-card glass-hero-coral max-w-sm w-full rounded-[28px] p-8 text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-[20px] bg-white text-[#141416] flex items-center justify-center shadow-lg">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"></path>
+        </svg>
+      </div>
+      <h2 class="display-title text-2xl font-extrabold text-[#141416]">Drop PDF, Word, or Images</h2>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       HIDDEN NATIVE FILE INPUTS
+       ========================================================================== -->
+  <input type="file" id="input-import-pdf" accept="application/pdf,.pdf" multiple class="hidden">
+  <input type="file" id="input-merge-upload" accept="application/pdf,.pdf" multiple class="hidden">
+  <input type="file" id="input-images-upload" accept="image/png,image/jpeg,image/jpg,image/webp" multiple class="hidden">
+  <input type="file" id="input-word-upload" accept=".docx,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" class="hidden">
+
+  <!-- ==========================================================================
+       MAIN APP SHELL
+       ========================================================================== -->
+  <div id="app-shell" class="relative z-10 min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main id="app-container" class="mx-auto w-full max-w-[480px] px-4 sm:px-5 pt-5 pb-[136px] transition-[max-width] duration-500 ease-out">
+
+      <!-- ======================================================================
+           VIEW 1: HOME (SWIPEABLE RECENT / PREVIOUS PDF DECK + BENTO GRID)
+           ====================================================================== -->
+      <section id="view-home" class="tab-view space-y-5">
+        <header class="flex items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-2.5">
+            <h1 class="display-title text-[30px] font-extrabold text-[#141416] leading-none">
+              PDF Studio
+            </h1>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- History / Library Redirect Button -->
+            <button onclick="switchTab(&#39;library&#39;)" aria-label="History and Library" title="History &amp; All PDFs" class="tactile-press glass-alabaster w-11 h-11 rounded-full text-[#141416] flex items-center justify-center hover:bg-white">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Swipeable Recently Edited & Previously Used PDF Deck -->
+        <div class="space-y-2">
+          <div id="home-swipe-deck" onscroll="handleHeroSwipeScroll()" class="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar rounded-[28px] cursor-grab active:cursor-grabbing">
+            <!-- Populated dynamically with swipeable recent/previous PDF cards -->
+          </div>
+
+          <!-- Clean History Link -->
+          <div class="flex items-center justify-end px-1">
+            <button onclick="switchTab(&#39;library&#39;)" class="min-h-[32px] px-2.5 rounded-full text-[11px] font-bold text-[#585A62] hover:text-[#141416] flex items-center gap-1">
+              <span>All History</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Primary Quick-Launch Bento Cards -->
+        <div class="grid grid-cols-2 gap-3">
+          <!-- 1. Edit & Page Sorter -->
+          <button onclick="launchStudioMode(&#39;edit&#39;)" class="liquid-card tactile-press glass-violet rounded-[28px] p-2 text-left text-white">
+            <div class="rounded-[20px] p-4 flex flex-col justify-between min-h-[122px]">
+              <div class="flex items-center justify-start w-full">
+                <span class="px-2.5 py-1 rounded-[12px] text-[10px] font-extrabold uppercase bg-[#141416]/30 text-white">
+                  Sort &amp; Edit
+                </span>
+              </div>
+              <div class="mt-4">
+                <h3 class="display-title text-lg font-extrabold leading-tight">Edit PDF</h3>
+              </div>
+            </div>
+          </button>
+
+          <!-- 2. Compress PDF -->
+          <button onclick="launchStudioMode(&#39;compress&#39;)" class="liquid-card tactile-press glass-cyan rounded-[28px] p-2 text-left text-white">
+            <div class="rounded-[20px] p-4 flex flex-col justify-between min-h-[122px]">
+              <div class="flex items-center justify-start w-full">
+                <span class="px-2.5 py-1 rounded-[12px] text-[10px] font-extrabold uppercase bg-[#141416]/25 text-white">
+                  Optimize
+                </span>
+              </div>
+              <div class="mt-4">
+                <h3 class="display-title text-lg font-extrabold leading-tight">Compress</h3>
+              </div>
+            </div>
+          </button>
+
+          <!-- 3. Merge PDF -->
+          <button onclick="launchStudioMode(&#39;merge&#39;)" class="liquid-card tactile-press glass-marigold rounded-[28px] p-2 text-left text-[#141416]">
+            <div class="rounded-[20px] p-4 flex flex-col justify-between min-h-[122px]">
+              <div class="flex items-center justify-start w-full">
+                <span class="px-2.5 py-1 rounded-[12px] text-[10px] font-extrabold uppercase bg-[#141416] text-white">
+                  Combine
+                </span>
+              </div>
+              <div class="mt-4">
+                <h3 class="display-title text-lg font-extrabold leading-tight">Merge PDF</h3>
+              </div>
+            </div>
+          </button>
+
+          <!-- 4. Watermark PDF -->
+          <button onclick="launchStudioMode(&#39;watermark&#39;)" class="liquid-card tactile-press glass-coral rounded-[28px] p-2 text-left text-white">
+            <div class="rounded-[20px] p-4 flex flex-col justify-between min-h-[122px]">
+              <div class="flex items-center justify-start w-full">
+                <span class="px-2.5 py-1 rounded-[12px] text-[10px] font-extrabold uppercase bg-[#141416]/25 text-white">
+                  Stamp
+                </span>
+              </div>
+              <div class="mt-4">
+                <h3 class="display-title text-lg font-extrabold leading-tight">Watermark</h3>
+              </div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           VIEW 2: LIBRARY (ALL IMPORTED & EDITED PDFS WITH NAME & DATE)
+           ====================================================================== -->
+      <section id="view-library" class="tab-view hidden space-y-5">
+        <header class="flex items-center justify-between pt-1">
+          <h1 class="display-title text-[30px] font-extrabold text-[#141416] leading-none">
+            Library
+          </h1>
+        </header>
+
+        <!-- Search Input Pill -->
+        <div class="relative">
+          <svg class="w-4 h-4 text-[#585A62] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"></path>
+          </svg>
+          <input type="text" id="library-search-input" oninput="renderLibraryView()" placeholder="Search PDFs by name..." class="glass-alabaster w-full min-h-[46px] pl-11 pr-4 rounded-full text-sm font-medium text-[#141416] placeholder-[#585A62] focus:outline-none focus:ring-2 focus:ring-[#141416]/20">
+        </div>
+
+        <!-- Category Filter Chips: All, Edited, Imported, Merged -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" role="tablist">
+          <button onclick="setLibraryCategory(&#39;all&#39;)" data-lib-cat="all" class="lib-cat-pill tactile-press min-h-[44px] px-4 rounded-full text-xs font-bold bg-[#141416] text-white shadow-sm whitespace-nowrap">
+            All
+          </button>
+          <button onclick="setLibraryCategory(&#39;edited&#39;)" data-lib-cat="edited" class="lib-cat-pill tactile-press min-h-[44px] px-4 rounded-full text-xs font-bold glass-alabaster text-[#141416] whitespace-nowrap">
+            Edited
+          </button>
+          <button onclick="setLibraryCategory(&#39;imported&#39;)" data-lib-cat="imported" class="lib-cat-pill tactile-press min-h-[44px] px-4 rounded-full text-xs font-bold glass-alabaster text-[#141416] whitespace-nowrap">
+            Imported
+          </button>
+          <button onclick="setLibraryCategory(&#39;merged&#39;)" data-lib-cat="merged" class="lib-cat-pill tactile-press min-h-[44px] px-4 rounded-full text-xs font-bold glass-alabaster text-[#141416] whitespace-nowrap">
+            Merged
+          </button>
+        </div>
+
+        <!-- Document List with Name & Import/Edit Timestamp -->
+        <div id="library-doc-list" class="space-y-3">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           VIEW 3: STUDIO (MINIMALIST FULL-SCREEN READER & ANNOTATOR + TOOLS)
+           ====================================================================== -->
+      <section id="view-studio" class="tab-view hidden">
+
+        <!-- Minimalist Top Bar (Matches Samsung Notes Clean Header) -->
+        <header id="studio-topbar" class="sticky top-0 z-20 -mx-4 sm:-mx-5 px-3 sm:px-5 py-2.5 bg-[#F4F1EA]/85 backdrop-blur-xl border-b border-[#141416]/6 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <!-- Back Button (<) returns to Home & restores main 3-tab dock -->
+            <button onclick="exitStudioToHome()" aria-label="Back to Home" class="tactile-press w-10 h-10 rounded-full hover:bg-[#141416]/8 text-[#141416] flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+              </svg>
+            </button>
+
+            <!-- Document Title & Page Counter -->
+            <div class="min-w-0 flex items-center gap-2">
+              <h1 id="studio-header-title" onclick="openActionSheet()" class="display-title text-[17px] sm:text-lg font-extrabold text-[#141416] truncate cursor-pointer">
+                Document.pdf
+              </h1>
+              <span id="read-page-counter" class="font-mono tabular-nums px-2 py-0.5 rounded-full bg-[#141416]/8 text-[#141416] text-[11px] font-bold shrink-0">
+                1 / 1
+              </span>
+            </div>
+          </div>
+
+          <!-- Right Minimal Action Icons: Back-to-Reader (when in sub-tool), Zoom, + Tools, Save -->
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btn-back-to-reader" onclick="launchStudioMode(&#39;read&#39;)" class="hidden tactile-press h-9 px-3 rounded-full bg-[#141416] text-white text-xs font-bold mr-1">
+              Reader
+            </button>
+
+            <!-- Zoom Out / In compact pill -->
+            <div id="studio-zoom-pill" class="hidden sm:flex items-center bg-white/80 border border-[#141416]/10 rounded-full px-1 h-9 mr-1">
+              <button onclick="adjustStudioZoom(-0.2)" aria-label="Zoom Out" class="w-7 h-7 rounded-full hover:bg-[#141416]/8 font-bold text-sm text-[#141416]">−</button>
+              <span id="read-zoom-display" class="font-mono tabular-nums text-[11px] font-bold px-1.5 text-[#141416]">100%</span>
+              <button onclick="adjustStudioZoom(0.2)" aria-label="Zoom In" class="w-7 h-7 rounded-full hover:bg-[#141416]/8 font-bold text-sm text-[#141416]">+</button>
+            </div>
+
+            <!-- Universal + Tools Icon -->
+            <button onclick="openActionSheet()" aria-label="All PDF Tools" title="All PDF Tools" class="tactile-press w-10 h-10 rounded-full hover:bg-[#141416]/8 text-[#141416] flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"></path>
+              </svg>
+            </button>
+
+            <!-- Save / Export Annotated PDF -->
+            <button onclick="saveAnnotatedOrCurrentPdf()" aria-label="Save &amp; Export PDF" title="Save &amp; Export PDF" class="tactile-press w-10 h-10 rounded-full hover:bg-[#141416]/8 text-[#141416] flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- ====================================================================
+             STUDIO CANVAS A: FULL-SCREEN PDF READER & INTERACTIVE ANNOTATOR
+             ==================================================================== -->
+        <div id="canvas-read" class="studio-canvas pt-2">
+          <div id="studio-reader-viewport" class="w-full flex flex-col items-center justify-start overflow-auto min-h-[calc(884px-140px)] pb-24" data-stitch-vh="min-h-[calc(884px-140px)]===min-h-[calc(100vh-140px)]">
+            <!-- Crisp Paper Sheet with PDF Canvas + Interactive Annotation Layer -->
+            <div id="studio-paper-wrapper" class="relative bg-white shadow-[0_12px_36px_rgba(20,20,22,0.12)] ring-1 ring-black/8 overflow-hidden my-1">
+              <canvas id="studio-paper-canvas" class="block"></canvas>
+              <canvas id="studio-annotation-canvas" class="absolute inset-0 w-full h-full block touch-none"></canvas>
+            </div>
+
+            <!-- Subtle Floating Page Turn Controls (Auto-hides in Fullscreen Minimized Mode) -->
+            <div id="studio-page-turner" class="mt-3 flex items-center gap-1 p-1 rounded-full bg-[#141416]/82 backdrop-blur-xl text-white shadow-md transition-opacity duration-300">
+              <button onclick="stepStudioPage(-1)" id="btn-studio-prev" class="tactile-press min-h-[36px] px-3.5 rounded-full hover:bg-white/15 text-xs font-bold disabled:opacity-35">
+                ← Prev
+              </button>
+              <span class="text-white/25">|</span>
+              <button onclick="stepStudioPage(1)" id="btn-studio-next" class="tactile-press min-h-[36px] px-3.5 rounded-full hover:bg-white/15 text-xs font-bold disabled:opacity-35">
+                Next →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             STUDIO CANVAS B: EDIT PDF (DRAG & DROP PAGE SORTER + ROTATE + DELETE)
+             ==================================================================== -->
+        <div id="canvas-edit" class="studio-canvas hidden space-y-3.5">
+          <div class="liquid-card glass-violet rounded-[28px] p-2 text-white">
+            <div class="rounded-[20px] p-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase bg-black/25 text-white">
+                  Drag &amp; Drop Page Sorter
+                </span>
+                <h2 class="display-title text-xl font-extrabold mt-1">
+                  Drag any page to reorder
+                </h2>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button onclick="resetStudioEdits()" class="tactile-press min-h-[42px] px-3.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-bold">
+                  Reset
+                </button>
+                <button onclick="exportModifiedStudioPdf()" class="tactile-press min-h-[42px] px-4 rounded-full bg-white text-[#141416] text-xs font-extrabold shadow-md">
+                  Save &amp; Export ↓
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Drag-and-Drop Page Grid -->
+          <div class="glass-alabaster rounded-[28px] p-2">
+            <div class="rounded-[20px] p-3">
+              <div id="edit-page-sorter-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                <!-- Rendered via PDF.js with full drag-and-drop & touch reordering -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             STUDIO CANVAS C: COMPRESS PDF
+             ==================================================================== -->
+        <div id="canvas-compress" class="studio-canvas hidden space-y-3.5">
+          <div class="liquid-card glass-cyan rounded-[28px] p-2 text-white">
+            <div class="rounded-[20px] p-4 flex items-center justify-between gap-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase bg-black/25">Optimize</span>
+                <h2 class="display-title text-xl font-extrabold mt-1">Compress PDF</h2>
+              </div>
+              <span id="compress-original-size" class="font-mono tabular-nums px-3 py-1.5 rounded-[12px] bg-white text-[#141416] text-xs font-extrabold">
+                0 KB
+              </span>
+            </div>
+          </div>
+
+          <div class="glass-alabaster rounded-[28px] p-4 space-y-4">
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setCompressPreset(&#39;high&#39;, 0.85, 1.4)" data-comp-preset="high" class="comp-preset-btn tactile-press min-h-[56px] rounded-[16px] p-2.5 text-center border bg-white text-[#141416] border-[#141416]/10 text-xs font-bold">
+                <div>High Quality</div>
+                <div class="font-mono tabular-nums text-[10px] text-[#585A62] mt-0.5">85%</div>
+              </button>
+              <button onclick="setCompressPreset(&#39;balanced&#39;, 0.62, 1.1)" data-comp-preset="balanced" class="comp-preset-btn tactile-press min-h-[56px] rounded-[16px] p-2.5 text-center border bg-[#141416] text-white border-[#141416] text-xs font-bold">
+                <div>Balanced</div>
+                <div class="font-mono tabular-nums text-[10px] text-white/75 mt-0.5">62%</div>
+              </button>
+              <button onclick="setCompressPreset(&#39;extreme&#39;, 0.40, 0.85)" data-comp-preset="extreme" class="comp-preset-btn tactile-press min-h-[56px] rounded-[16px] p-2.5 text-center border bg-white text-[#141416] border-[#141416]/10 text-xs font-bold">
+                <div>Maximum</div>
+                <div class="font-mono tabular-nums text-[10px] text-[#585A62] mt-0.5">40%</div>
+              </button>
+            </div>
+
+            <div id="compress-result-card" class="hidden rounded-[20px] p-4 bg-[#72B056]/15 border border-[#72B056]/30 flex items-center justify-between gap-3">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase text-[#5C9A42]">Compressed Output</span>
+                <p id="compress-result-stats" class="font-mono tabular-nums text-sm font-extrabold text-[#141416] mt-0.5">
+                  0 KB → 0 KB
+                </p>
+              </div>
+              <span id="compress-saved-badge" class="font-mono tabular-nums px-3 py-1 rounded-full bg-[#72B056] text-white text-xs font-extrabold">
+                -0%
+              </span>
+            </div>
+
+            <button id="btn-run-compress" onclick="runStudioCompress()" class="tactile-press w-full min-h-[48px] rounded-full bg-[#141416] text-white text-xs font-extrabold shadow-lg">
+              Compress &amp; Save PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             STUDIO CANVAS D: MERGE PDF
+             ==================================================================== -->
+        <div id="canvas-merge" class="studio-canvas hidden space-y-3.5">
+          <div class="liquid-card glass-marigold rounded-[28px] p-2 text-[#141416]">
+            <div class="rounded-[20px] p-4 flex items-center justify-between gap-2">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase bg-[#141416] text-white">Combine</span>
+                <h2 class="display-title text-xl font-extrabold mt-1">Merge PDFs</h2>
+              </div>
+              <button onclick="document.getElementById(&#39;input-merge-upload&#39;).click()" class="tactile-press min-h-[42px] px-4 rounded-full bg-white text-[#141416] text-xs font-extrabold shadow-sm">
+                + Add Files
+              </button>
+            </div>
+          </div>
+
+          <div id="studio-merge-workspace" class="glass-alabaster rounded-[28px] p-4 space-y-4">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             STUDIO CANVAS E: WATERMARK PDF
+             ==================================================================== -->
+        <div id="canvas-watermark" class="studio-canvas hidden space-y-3.5">
+          <div class="liquid-card glass-coral rounded-[28px] p-2 text-white">
+            <div class="rounded-[20px] p-4 flex items-center justify-between">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase bg-black/25">Stamp</span>
+                <h2 class="display-title text-xl font-extrabold mt-1">Watermark PDF</h2>
+              </div>
+              <button onclick="runStudioWatermark()" class="tactile-press min-h-[42px] px-4 rounded-full bg-white text-[#141416] text-xs font-extrabold shadow-md">
+                Apply &amp; Save ↓
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-alabaster rounded-[28px] p-4 space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-extrabold uppercase text-[#585A62] mb-1">Watermark Text</label>
+                <input type="text" id="wm-text-input" value="CONFIDENTIAL" oninput="renderWatermarkPreview()" class="w-full min-h-[44px] bg-white border border-[#141416]/12 rounded-[14px] px-3.5 text-sm font-bold text-[#141416]">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-extrabold uppercase text-[#585A62] mb-1">Color</label>
+                  <select id="wm-color-select" onchange="renderWatermarkPreview()" class="w-full min-h-[44px] bg-white border border-[#141416]/12 rounded-[14px] px-3 text-xs font-bold text-[#141416]">
+                    <option value="#FF6B57">Coral</option>
+                    <option value="#6C5CE7">Violet</option>
+                    <option value="#141416">Obsidian</option>
+                    <option value="#0EA5E9">Cyan</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-extrabold uppercase text-[#585A62] mb-1">Opacity</label>
+                  <select id="wm-opacity-select" onchange="renderWatermarkPreview()" class="w-full min-h-[44px] bg-white border border-[#141416]/12 rounded-[14px] px-3 font-mono tabular-nums text-xs font-bold text-[#141416]">
+                    <option value="0.2">20%</option>
+                    <option value="0.35" selected>35%</option>
+                    <option value="0.55">55%</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Watermark Preview Frame -->
+            <div class="rounded-[20px] bg-[#EAE6DD]/70 p-4 flex justify-center overflow-hidden">
+              <div class="relative bg-white rounded-[6px] shadow-md overflow-hidden">
+                <canvas id="wm-preview-canvas" class="block max-w-full"></canvas>
+                <div id="wm-overlay-text" class="absolute inset-0 flex items-center justify-center pointer-events-none font-extrabold tracking-widest uppercase select-none text-center px-4" style="transform: rotate(-32deg); font-size: 28px; color: #FF6B57; opacity: 0.35;">
+                  CONFIDENTIAL
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             STUDIO CANVAS F: DELETE PAGES
+             ==================================================================== -->
+        <div id="canvas-delete" class="studio-canvas hidden space-y-3.5">
+          <div class="liquid-card glass-coral rounded-[28px] p-2 text-white">
+            <div class="rounded-[20px] p-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase bg-black/25">Remove</span>
+                <h2 class="display-title text-xl font-extrabold mt-1">Delete Pages</h2>
+              </div>
+              <button id="btn-run-delete-pages" onclick="runStudioDeletePages()" class="tactile-press min-h-[42px] px-4 rounded-full bg-white text-[#141416] text-xs font-extrabold shadow-md">
+                Delete Selected
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-alabaster rounded-[28px] p-3">
+            <div id="studio-delete-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             STUDIO CANVAS G: EXTRACT PAGES
+             ==================================================================== -->
+        <div id="canvas-extract" class="studio-canvas hidden space-y-3.5">
+          <div class="liquid-card glass-cyan rounded-[28px] p-2 text-white">
+            <div class="rounded-[20px] p-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase bg-black/25">Split</span>
+                <h2 class="display-title text-xl font-extrabold mt-1">Extract Pages</h2>
+              </div>
+              <button onclick="runStudioExtractPages()" class="tactile-press min-h-[42px] px-4 rounded-full bg-white text-[#141416] text-xs font-extrabold shadow-md">
+                Extract PDF ↓
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-alabaster rounded-[28px] p-4 space-y-3">
+            <input type="text" id="studio-extract-range" placeholder="e.g. 1, 2-3" oninput="handleStudioExtractRangeInput(this.value)" class="w-full min-h-[44px] bg-white border border-[#141416]/12 rounded-[14px] px-4 font-mono tabular-nums text-sm font-bold text-[#141416]">
+            <div id="studio-extract-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             STUDIO CANVAS H: PDF TO IMAGE
+             ==================================================================== -->
+        <div id="canvas-pdf2img" class="studio-canvas hidden space-y-3.5">
+          <div class="liquid-card glass-sage rounded-[28px] p-2 text-white">
+            <div class="rounded-[20px] p-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase bg-black/25">Export</span>
+                <h2 class="display-title text-xl font-extrabold mt-1">PDF to Image</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="pdf2img-format" class="min-h-[42px] rounded-full bg-white text-[#141416] px-3 text-xs font-extrabold">
+                  <option value="png">PNG</option>
+                  <option value="jpeg">JPG</option>
+                </select>
+                <button onclick="downloadAllPdfPagesAsImages()" class="tactile-press min-h-[42px] px-4 rounded-full bg-[#141416] text-white text-xs font-extrabold shadow-md">
+                  Download All ↓
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-alabaster rounded-[28px] p-3">
+            <div id="studio-pdf2img-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             STUDIO CANVAS I: IMAGE TO PDF
+             ==================================================================== -->
+        <div id="canvas-img2pdf" class="studio-canvas hidden space-y-3.5">
+          <div class="liquid-card glass-marigold rounded-[28px] p-2 text-[#141416]">
+            <div class="rounded-[20px] p-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase bg-[#141416] text-white">Convert</span>
+                <h2 class="display-title text-xl font-extrabold mt-1">Image to PDF</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="document.getElementById(&#39;input-images-upload&#39;).click()" class="tactile-press min-h-[42px] px-4 rounded-full bg-white text-[#141416] text-xs font-extrabold shadow-sm">
+                  + Upload
+                </button>
+                <button onclick="seedSampleImagePlates()" class="tactile-press min-h-[42px] px-3.5 rounded-full bg-[#141416]/12 text-[#141416] text-xs font-bold">
+                  + Sample
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="studio-img2pdf-workspace" class="glass-alabaster rounded-[28px] p-4 space-y-4">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             STUDIO CANVAS J: WORD TO PDF (.DOCX / .TXT / RICH TEXT)
+             ==================================================================== -->
+        <div id="canvas-word2pdf" class="studio-canvas hidden space-y-3.5">
+          <div class="liquid-card glass-violet rounded-[28px] p-2 text-white">
+            <div class="rounded-[20px] p-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase bg-black/25">Document</span>
+                <h2 class="display-title text-xl font-extrabold mt-1">Word to PDF</h2>
+              </div>
+              <button onclick="document.getElementById(&#39;input-word-upload&#39;).click()" class="tactile-press min-h-[42px] px-4 rounded-full bg-white text-[#141416] text-xs font-extrabold shadow-sm">
+                Upload .DOCX / .TXT
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-alabaster rounded-[28px] p-4 space-y-3">
+            <input type="text" id="word2pdf-title" value="Project_Proposal_2026" placeholder="Document Title" class="w-full min-h-[44px] bg-white border border-[#141416]/12 rounded-[14px] px-4 text-sm font-extrabold text-[#141416]">
+
+            <textarea id="word2pdf-body" rows="8" placeholder="Upload a .docx / .txt file above or type/paste document content here..." class="w-full bg-white border border-[#141416]/12 rounded-[18px] p-4 text-sm font-medium text-[#141416] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]">Executive Summary
+
+This document was converted directly inside PDF Studio&#39;s client-side Word to PDF engine with crisp typographic hierarchy, balanced margins, and zero server uploads.
+
+Key Deliverables
+• High-DPI PDF compilation powered by pdf-lib.
+• Automatic multi-page pagination and clean line wrapping.
+• Instant archival inside your local IndexedDB Library.</textarea>
+
+            <button onclick="convertWordTextToPdf()" class="tactile-press w-full min-h-[48px] rounded-full bg-[#141416] text-white text-xs font-extrabold shadow-lg">
+              Convert to PDF &amp; Open ↓
+            </button>
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             STUDIO CANVAS K: EXTRACT EMBEDDED IMAGES FROM PDF
+             ==================================================================== -->
+        <div id="canvas-extractImages" class="studio-canvas hidden space-y-3.5">
+          <div class="liquid-card glass-obsidian rounded-[28px] p-2 text-white">
+            <div class="rounded-[20px] p-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase bg-[#FFBE3D] text-[#141416]">Assets</span>
+                <h2 class="display-title text-xl font-extrabold mt-1">Extract Embedded Images</h2>
+              </div>
+              <button onclick="scanEmbeddedImagesInPdf()" class="tactile-press min-h-[42px] px-4 rounded-full bg-white text-[#141416] text-xs font-extrabold shadow-sm">
+                Re-Scan PDF
+              </button>
+            </div>
+          </div>
+
+          <div id="studio-extracted-images-container" class="glass-alabaster rounded-[28px] p-4">
+            <!-- Extracted image cards with instant download buttons rendered here -->
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             STUDIO CANVAS L: CREATE PDF
+             ==================================================================== -->
+        <div id="canvas-create" class="studio-canvas hidden space-y-3.5">
+          <div class="liquid-card glass-hero-coral rounded-[28px] p-2 text-[#141416]">
+            <div class="rounded-[20px] p-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase bg-white/90 text-[#141416]">Author</span>
+                <h2 class="display-title text-xl font-extrabold mt-1">Create New PDF</h2>
+              </div>
+              <button onclick="handleGenerateSamplePdf(true)" class="tactile-press min-h-[42px] px-4 rounded-full bg-[#141416] text-white text-xs font-extrabold shadow-sm">
+                Quick Lookbook
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-alabaster rounded-[28px] p-4 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-extrabold uppercase text-[#585A62] mb-1">File Name</label>
+                <input type="text" id="create-pdf-filename" value="Custom_Studio_Doc.pdf" class="w-full min-h-[44px] bg-white border border-[#141416]/12 rounded-[14px] px-3.5 text-sm font-bold text-[#141416]">
+              </div>
+              <div>
+                <label class="block text-[11px] font-extrabold uppercase text-[#585A62] mb-1">Header Accent</label>
+                <select id="create-pdf-accent" class="w-full min-h-[44px] bg-white border border-[#141416]/12 rounded-[14px] px-3 text-xs font-bold text-[#141416]">
+                  <option value="coral">Coral Sunset</option>
+                  <option value="violet">Electric Violet</option>
+                  <option value="gold">Marigold Gold</option>
+                  <option value="cyan">Sky Cyan</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-extrabold uppercase text-[#585A62] mb-1">Headline</label>
+              <input type="text" id="create-pdf-heading" value="Design Specification &amp; Notes" class="w-full min-h-[44px] bg-white border border-[#141416]/12 rounded-[14px] px-3.5 text-sm font-extrabold text-[#141416]">
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-extrabold uppercase text-[#585A62] mb-1">Body Content</label>
+              <textarea id="create-pdf-body" rows="5" class="w-full bg-white border border-[#141416]/12 rounded-[16px] p-3.5 text-sm font-medium text-[#141416]">Crafted inside PDF Studio. Every document is generated locally in your browser with vector typography and full support for page sorting, watermarking, and image extraction.</textarea>
+            </div>
+
+            <button onclick="buildCustomCreatedPdf()" class="tactile-press w-full min-h-[48px] rounded-full bg-[#141416] text-white text-xs font-extrabold shadow-lg">
+              Generate &amp; Open in Studio ↓
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==========================================================================
+       VAUL-STYLE UNIVERSAL + ACTION SHEET (ALL 12 FEATURES IN COLORFUL GLASS)
+       ========================================================================== -->
+  <div id="action-sheet-backdrop" onclick="closeActionSheet()" class="fixed inset-0 z-30 bg-[#141416]/32 backdrop-blur-md"></div>
+
+  <aside id="action-sheet-drawer" role="dialog" aria-modal="true" aria-label="All PDF Tools" style="bottom: calc(104px + env(safe-area-inset-bottom, 0px));" class="fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-[468px]">
+    <div class="rounded-[28px] p-2 bg-[#F4F1EA]/94 backdrop-blur-2xl border border-white/90 shadow-[0_28px_64px_rgba(20,20,22,0.34)]">
+      <div class="rounded-[20px] p-3 sm:p-3.5 space-y-2.5">
+        <!-- Drag Handle -->
+        <div id="action-sheet-handle" class="pt-0.5 pb-0.5 flex flex-col items-center cursor-grab active:cursor-grabbing touch-none">
+          <div class="w-10 h-1.5 rounded-full bg-[#141416]/20"></div>
+        </div>
+
+        <div class="flex items-center justify-between px-1">
+          <h2 class="display-title text-base font-extrabold text-[#141416]">
+            Studio Tools
+          </h2>
+          <button onclick="closeActionSheet()" aria-label="Close" class="tactile-press w-9 h-9 rounded-full bg-[#141416]/8 hover:bg-[#141416]/14 text-[#141416] font-bold text-xs flex items-center justify-center">
+            ✕
+          </button>
+        </div>
+
+        <!-- 12 Feature Cards (4 Rows x 3 Columns) -->
+        <div class="grid grid-cols-3 gap-2">
+          <!-- 1. Import PDF -->
+          <button onclick="closeActionSheet(); document.getElementById(&#39;input-import-pdf&#39;).click()" class="liquid-card tactile-press glass-coral rounded-[18px] p-3 text-left text-white flex flex-col justify-end min-h-[68px]">
+            <span class="text-xs font-extrabold leading-tight">Import PDF</span>
+          </button>
+
+          <!-- 2. Create PDF -->
+          <button onclick="closeActionSheet(); launchStudioMode(&#39;create&#39;)" class="liquid-card tactile-press glass-hero-coral rounded-[18px] p-3 text-left text-[#141416] flex flex-col justify-end min-h-[68px]">
+            <span class="text-xs font-extrabold leading-tight">Create PDF</span>
+          </button>
+
+          <!-- 3. Read PDF -->
+          <button onclick="closeActionSheet(); launchStudioMode(&#39;read&#39;)" class="liquid-card tactile-press glass-obsidian rounded-[18px] p-3 text-left text-white flex flex-col justify-end min-h-[68px]">
+            <span class="text-xs font-extrabold leading-tight">Read PDF</span>
+          </button>
+
+          <!-- 4. Edit & Sort -->
+          <button onclick="closeActionSheet(); launchStudioMode(&#39;edit&#39;)" class="liquid-card tactile-press glass-violet rounded-[18px] p-3 text-left text-white flex flex-col justify-end min-h-[68px]">
+            <span class="text-xs font-extrabold leading-tight">Edit &amp; Sort</span>
+          </button>
+
+          <!-- 5. Compress -->
+          <button onclick="closeActionSheet(); launchStudioMode(&#39;compress&#39;)" class="liquid-card tactile-press glass-cyan rounded-[18px] p-3 text-left text-white flex flex-col justify-end min-h-[68px]">
+            <span class="text-xs font-extrabold leading-tight">Compress</span>
+          </button>
+
+          <!-- 6. Merge PDF -->
+          <button onclick="closeActionSheet(); launchStudioMode(&#39;merge&#39;)" class="liquid-card tactile-press glass-marigold rounded-[18px] p-3 text-left text-[#141416] flex flex-col justify-end min-h-[68px]">
+            <span class="text-xs font-extrabold leading-tight">Merge PDF</span>
+          </button>
+
+          <!-- 7. Watermark -->
+          <button onclick="closeActionSheet(); launchStudioMode(&#39;watermark&#39;)" class="liquid-card tactile-press glass-coral rounded-[18px] p-3 text-left text-white flex flex-col justify-end min-h-[68px]">
+            <span class="text-xs font-extrabold leading-tight">Watermark</span>
+          </button>
+
+          <!-- 8. Delete Pages -->
+          <button onclick="closeActionSheet(); launchStudioMode(&#39;delete&#39;)" class="liquid-card tactile-press glass-obsidian rounded-[18px] p-3 text-left text-white flex flex-col justify-end min-h-[68px]">
+            <span class="text-xs font-extrabold leading-tight">Delete Pages</span>
+          </button>
+
+          <!-- 9. Extract Pages -->
+          <button onclick="closeActionSheet(); launchStudioMode(&#39;extract&#39;)" class="liquid-card tactile-press glass-cyan rounded-[18px] p-3 text-left text-white flex flex-col justify-end min-h-[68px]">
+            <span class="text-xs font-extrabold leading-tight">Extract Pages</span>
+          </button>
+
+          <!-- 10. PDF to Image -->
+          <button onclick="closeActionSheet(); launchStudioMode(&#39;pdf2img&#39;)" class="liquid-card tactile-press glass-sage rounded-[18px] p-3 text-left text-white flex flex-col justify-end min-h-[68px]">
+            <span class="text-xs font-extrabold leading-tight">PDF to Image</span>
+          </button>
+
+          <!-- 11. Image to PDF -->
+          <button onclick="closeActionSheet(); launchStudioMode(&#39;img2pdf&#39;)" class="liquid-card tactile-press glass-marigold rounded-[18px] p-3 text-left text-[#141416] flex flex-col justify-end min-h-[68px]">
+            <span class="text-xs font-extrabold leading-tight">Image to PDF</span>
+          </button>
+
+          <!-- 12. Word to PDF & Extract Images -->
+          <button onclick="closeActionSheet(); launchStudioMode(&#39;word2pdf&#39;)" class="liquid-card tactile-press glass-violet rounded-[18px] p-3 text-left text-white flex flex-col justify-end min-h-[68px]">
+            <span class="text-xs font-extrabold leading-tight">Word to PDF</span>
+          </button>
+        </div>
+
+        <!-- Dedicated Full-Width Banner for Extract Embedded Images -->
+        <button onclick="closeActionSheet(); launchStudioMode(&#39;extractImages&#39;)" class="liquid-card tactile-press glass-sage w-full rounded-[18px] px-3.5 py-3 text-left text-white flex items-center justify-between">
+          <span class="text-xs font-extrabold">Extract Embedded Images from PDF</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==========================================================================
+       FLOATING 70PX 3-TAB SMOKED-GLASS PILL DOCK + 70PX DETACHED + ORB
+       (Automatically hides when Studio opens)
+       ========================================================================== -->
+  <nav id="primary-bottom-nav" aria-label="Primary Navigation" style="bottom: calc(18px + env(safe-area-inset-bottom, 0px));" class="fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-3">
+
+    <div id="nav-dock-pill" class="nav-smoked-dock relative flex items-center gap-1">
+      <div id="nav-gliding-capsule" aria-hidden="true"></div>
+
+      <button onclick="switchTab(&#39;home&#39;)" data-dock-tab="home" class="dock-tab-trigger is-active flex flex-col items-center justify-center gap-1 px-4 sm:px-5 rounded-full text-[11.5px] font-semibold leading-none">
+        <svg class="w-[22px] h-[22px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <button onclick="switchTab(&#39;library&#39;)" data-dock-tab="library" class="dock-tab-trigger flex flex-col items-center justify-center gap-1 px-4 sm:px-5 rounded-full text-[11.5px] font-semibold leading-none">
+        <svg class="w-[22px] h-[22px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+        </svg>
+        <span>Library</span>
+      </button>
+
+      <button onclick="switchTab(&#39;studio&#39;)" data-dock-tab="studio" class="dock-tab-trigger flex flex-col items-center justify-center gap-1 px-4 sm:px-5 rounded-full text-[11.5px] font-semibold leading-none">
+        <svg class="w-[22px] h-[22px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+        </svg>
+        <span>Studio</span>
+      </button>
+    </div>
+
+    <button id="detached-plus-orb" onclick="toggleActionSheet()" aria-label="Open Studio Tools" aria-expanded="false" class="detached-plus-orb flex items-center justify-center shrink-0">
+      <svg class="w-[26px] h-[26px] text-[#141416]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"></path>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- ==========================================================================
+       STUDIO POP-UP SMOKED-GLASS TOOL PILL BAR + DETACHED MINIMIZE ORB
+       (Pops up when Studio opens; retracts into full-screen reader when minimized)
+       ========================================================================== -->
+  <div id="studio-bottom-dock" aria-label="Studio Annotation &amp; Reader Dock" style="bottom: calc(18px + env(safe-area-inset-bottom, 0px));" class="fixed left-1/2 z-40 flex flex-col items-center gap-2.5">
+
+    <!-- Color & Size Sub-Palette Pill (Shown when Pen, Highlight, or Text is active) -->
+    <div id="studio-sub-palette" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-[#141416]/90 backdrop-blur-2xl border border-white/16 shadow-lg">
+      <button onclick="setAnnotationColor(&#39;#141416&#39;)" data-ink-color="#141416" aria-label="Obsidian Ink" class="ink-swatch w-6 h-6 rounded-full bg-[#141416] ring-2 ring-white transition-transform"></button>
+      <button onclick="setAnnotationColor(&#39;#FFBE3D&#39;)" data-ink-color="#FFBE3D" aria-label="Marigold Yellow" class="ink-swatch w-6 h-6 rounded-full bg-[#FFBE3D] ring-1 ring-white/40 transition-transform"></button>
+      <button onclick="setAnnotationColor(&#39;#FF6B57&#39;)" data-ink-color="#FF6B57" aria-label="Coral Red" class="ink-swatch w-6 h-6 rounded-full bg-[#FF6B57] ring-1 ring-white/40 transition-transform"></button>
+      <button onclick="setAnnotationColor(&#39;#6C5CE7&#39;)" data-ink-color="#6C5CE7" aria-label="Electric Violet" class="ink-swatch w-6 h-6 rounded-full bg-[#6C5CE7] ring-1 ring-white/40 transition-transform"></button>
+      <button onclick="setAnnotationColor(&#39;#38BDF8&#39;)" data-ink-color="#38BDF8" aria-label="Sky Cyan" class="ink-swatch w-6 h-6 rounded-full bg-[#38BDF8] ring-1 ring-white/40 transition-transform"></button>
+      <button onclick="setAnnotationColor(&#39;#72B056&#39;)" data-ink-color="#72B056" aria-label="Sage Green" class="ink-swatch w-6 h-6 rounded-full bg-[#72B056] ring-1 ring-white/40 transition-transform"></button>
+    </div>
+
+    <!-- Main Studio Pill Bar + Detached Minimize Button -->
+    <div class="flex items-center gap-3">
+      <div class="nav-smoked-dock flex items-center gap-1 px-2.5">
+        <!-- 1. Read / Pan Cursor -->
+        <button onclick="selectStudioTool(&#39;pan&#39;)" data-studio-tool="pan" title="Read &amp; Scroll" aria-label="Read &amp; Scroll" class="studio-tool-btn is-active">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+          </svg>
+        </button>
+
+        <!-- 2. Pen Tool -->
+        <button onclick="selectStudioTool(&#39;pen&#39;)" data-studio-tool="pen" title="Pen" aria-label="Pen" class="studio-tool-btn">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+          </svg>
+        </button>
+
+        <!-- 3. Highlighter Tool -->
+        <button onclick="selectStudioTool(&#39;highlighter&#39;)" data-studio-tool="highlighter" title="Highlighter" aria-label="Highlighter" class="studio-tool-btn">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+          </svg>
+        </button>
+
+        <!-- 4. Text Note Tool (T) -->
+        <button onclick="selectStudioTool(&#39;text&#39;)" data-studio-tool="text" title="Add Text" aria-label="Add Text" class="studio-tool-btn">
+          <span class="font-serif text-[19px] font-bold leading-none">T</span>
+        </button>
+
+        <!-- 5. Eraser Tool -->
+        <button onclick="selectStudioTool(&#39;eraser&#39;)" data-studio-tool="eraser" title="Eraser" aria-label="Eraser" class="studio-tool-btn">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+          </svg>
+        </button>
+
+        <!-- 6. Undo Stroke -->
+        <button onclick="undoStudioAnnotation()" title="Undo" aria-label="Undo" class="studio-tool-btn">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Detached Pearlescent White Minimize Orb (Retracts Studio UI into Fullscreen Reader) -->
+      <button onclick="minimizeStudioDock()" aria-label="Minimize Studio Controls" title="Minimize to Full-Screen Reader" class="detached-plus-orb flex items-center justify-center shrink-0">
+        <svg class="w-[24px] h-[24px] text-[#141416]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Compact Floating Expand Pill (Shown only when Studio is minimized to full-screen reader) -->
+  <button id="studio-restore-pill" onclick="expandStudioDock()" aria-label="Show Studio Tools" style="bottom: calc(20px + env(safe-area-inset-bottom, 0px));" class="fixed right-5 z-40 h-12 px-4 rounded-full bg-[#141416]/88 text-white backdrop-blur-2xl border border-white/20 shadow-[0_14px_32px_rgba(20,20,22,0.32)] flex items-center gap-2 text-xs font-extrabold">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"></path>
+    </svg>
+    <span>Tools</span>
+  </button>
+
+  <!-- ==========================================================================
+       RENAME / DELETE INLINE DIALOG MODAL
+       ========================================================================== -->
+  <div id="tool-modal-backdrop" onclick="if(event.target === this) closeToolModal()" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-3 sm:p-6 bg-[#141416]/45 backdrop-blur-md">
+    <div role="dialog" aria-modal="true" class="w-full max-w-md rounded-[28px] p-2 bg-[#F4F1EA] border border-white shadow-[0_28px_72px_rgba(20,20,22,0.38)] flex flex-col">
+      <div id="tool-modal-banner" class="rounded-[20px] p-4 flex items-center justify-between gap-3">
+        <div>
+          <span id="tool-modal-badge" class="inline-block px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase tracking-wider mb-1">
+            Library
+          </span>
+          <h2 id="tool-modal-heading" class="display-title text-xl font-extrabold leading-none">
+            Rename
+          </h2>
+        </div>
+        <button onclick="closeToolModal()" aria-label="Close" class="tactile-press w-10 h-10 rounded-full bg-white text-[#141416] font-bold text-xs flex items-center justify-center shadow-md">
+          ✕
+        </button>
+      </div>
+      <div id="tool-modal-content" class="p-4 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       CLIENT-SIDE ENGINE: INDEXEDDB + PDF.JS + PDF-LIB + DOCX + IMAGE EXTRACTOR
+       ========================================================================== -->
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    /* ========================================================================
+       1. INDEXEDDB PERSISTENT LIBRARY
+       ======================================================================== */
+    const DB_NAME = 'PDFStudioFinalDB_v3';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'documents';
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbFetchAllDocs() {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => {
+          const items = req.result || [];
+          items.sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+          resolve(items);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbPutDoc(doc) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const req = tx.objectStore(STORE_NAME).put(doc);
+        req.onsuccess = () => resolve(doc);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbRemoveDoc(id) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const req = tx.objectStore(STORE_NAME).delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    /* ========================================================================
+       2. GLOBAL APPLICATION STATE
+       ======================================================================== */
+    const STUDIO_MODES = [
+      { id: 'read', label: 'Read PDF' },
+      { id: 'edit', label: 'Edit & Sort' },
+      { id: 'compress', label: 'Compress' },
+      { id: 'merge', label: 'Merge PDF' },
+      { id: 'watermark', label: 'Watermark' },
+      { id: 'delete', label: 'Delete Pages' },
+      { id: 'extract', label: 'Extract Pages' },
+      { id: 'pdf2img', label: 'PDF to Image' },
+      { id: 'img2pdf', label: 'Image to PDF' },
+      { id: 'word2pdf', label: 'Word to PDF' },
+      { id: 'extractImages', label: 'Extract Images' },
+      { id: 'create', label: 'Create PDF' },
+    ];
+
+    const APP = {
+      tab: 'home',
+      sheetOpen: false,
+      libraryCategory: 'all',
+      docs: [],
+      toasts: [],
+      heroSlideIndex: 0,
+
+      studio: {
+        mode: 'read',
+        docId: null,
+        name: '',
+        bytes: null,
+        pdfJsDoc: null,
+        pages: [], // [{ originalIndex, extraRotation }]
+        currentIndex: 0,
+        zoom: 1.0,
+        dragSourceIndex: null,
+        deleteSelection: new Set(),
+        extractSelection: new Set([1]),
+        compressPreset: { id: 'balanced', quality: 0.62, scale: 1.1 },
+        // Minimalist Studio Reader & Annotator State
+        activeTool: 'pan', // 'pan' | 'pen' | 'highlighter' | 'text' | 'eraser'
+        inkColor: '#141416',
+        minimized: false,
+        annotations: {}, // { [pageIndex]: [{ type: 'pen'|'highlighter'|'text', color, points: [{x,y}], text, x, y }] }
+        isDrawing: false,
+        currentStroke: null,
+      },
+
+      mergeIds: [],
+      imagesQueue: [], // [{ id, name, type, dataUrl, bytes }]
+    };
+
+    /* ========================================================================
+       3. FORMATTERS & SONNER TOASTS
+       ======================================================================== */
+    function formatFileSize(bytes) {
+      if (!bytes || bytes === 0) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(1024));
+      return `${parseFloat((bytes / Math.pow(1024, i)).toFixed(1))} ${units[i]}`;
+    }
+
+    function formatDateBadge(ts) {
+      if (!ts) return 'Today';
+      const d = new Date(ts);
+      return d.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }) + ' · ' + d.toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+      });
+    }
+
+    function formatDocSummary(doc) {
+      const label = doc.pageCount === 1 ? 'page' : 'pages';
+      return `${doc.pageCount} ${label} · ${formatFileSize(doc.size)}`;
+    }
+
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return '';
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    function downloadBytesAsPdf(bytes, filename) {
+      downloadBlob(new Blob([bytes], { type: 'application/pdf' }), filename);
+    }
+
+    function showSonnerToast(message, accent = 'coral') {
+      const toaster = document.getElementById('sonner-toaster');
+      const dotColors = {
+        coral: 'bg-[#FF6B57]',
+        violet: 'bg-[#6C5CE7]',
+        gold: 'bg-[#FFBE3D]',
+        sage: 'bg-[#72B056]',
+        cyan: 'bg-[#38BDF8]',
+      };
+
+      const toastEl = document.createElement('div');
+      toastEl.className =
+        'sonner-toast pointer-events-auto px-4 py-2.5 rounded-full bg-[#141416]/92 text-white backdrop-blur-2xl border border-white/16 shadow-[0_14px_34px_rgba(12,12,14,0.34)] flex items-center gap-2.5 text-xs font-bold';
+      toastEl.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${dotColors[accent] || dotColors.coral} shrink-0"></span>
+        <span class="truncate">${escapeHtml(message)}</span>
+      `;
+
+      toaster.appendChild(toastEl);
+      APP.toasts.unshift(toastEl);
+
+      if (APP.toasts.length > 3) {
+        const oldest = APP.toasts.pop();
+        oldest.style.opacity = '0';
+        setTimeout(() => oldest.remove(), 260);
+      }
+
+      layoutSonnerStack();
+
+      setTimeout(() => {
+        const idx = APP.toasts.indexOf(toastEl);
+        if (idx !== -1) {
+          APP.toasts.splice(idx, 1);
+          toastEl.style.opacity = '0';
+          toastEl.style.transform = 'translate3d(-50%, -16px, 0) scale(0.92)';
+          setTimeout(() => toastEl.remove(), 260);
+          layoutSonnerStack();
+        }
+      }, 3200);
+    }
+
+    function layoutSonnerStack() {
+      APP.toasts.forEach((el, idx) => {
+        const yOffset = idx * 11;
+        const scale = 1 - idx * 0.055;
+        const opacity = idx === 0 ? 1 : idx === 1 ? 0.82 : 0.62;
+        el.style.zIndex = String(50 - idx);
+        el.style.opacity = String(opacity);
+        el.style.transform = `translate3d(-50%, ${yOffset}px, 0) scale(${scale})`;
+      });
+    }
+
+    /* ========================================================================
+       4. DOCK NAVIGATION & VAUL ACTION SHEET
+       ======================================================================== */
+    function positionNavGlidingCapsule() {
+      const activeBtn = document.querySelector(`[data-dock-tab="${APP.tab}"]`);
+      const capsule = document.getElementById('nav-gliding-capsule');
+      if (!activeBtn || !capsule) return;
+
+      capsule.style.width = `${activeBtn.offsetWidth}px`;
+      capsule.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+    }
+
+    function switchTab(nextTab) {
+      APP.tab = nextTab;
+
+      document.querySelectorAll('.tab-view').forEach((sec) => sec.classList.add('hidden'));
+      document.getElementById(`view-${nextTab}`).classList.remove('hidden');
+
+      document.querySelectorAll('[data-dock-tab]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-dock-tab') === nextTab);
+      });
+
+      positionNavGlidingCapsule();
+
+      const container = document.getElementById('app-container');
+      const primaryNav = document.getElementById('primary-bottom-nav');
+      const studioDock = document.getElementById('studio-bottom-dock');
+      const restorePill = document.getElementById('studio-restore-pill');
+
+      if (nextTab === 'studio') {
+        // Full-screen clean edge-to-edge Studio layout
+        container.classList.remove('max-w-[480px]', 'pb-[136px]', 'pt-5');
+        container.classList.add('max-w-[960px]', 'pb-[96px]', 'pt-0');
+
+        // Hide primary 3-tab nav bar & pop up Studio Tool Pill Dock
+        primaryNav.classList.add('is-hidden');
+        APP.studio.minimized = false;
+        document.body.classList.remove('studio-fullscreen');
+        studioDock.classList.remove('is-minimized');
+        studioDock.classList.add('is-visible');
+        restorePill.classList.remove('is-visible');
+
+        renderActiveStudioCanvas();
+      } else {
+        container.classList.remove('max-w-[960px]', 'pb-[96px]', 'pt-0');
+        container.classList.add('max-w-[480px]', 'pb-[136px]', 'pt-5');
+
+        // Restore primary 3-tab nav bar & hide Studio Tool Pill Dock
+        primaryNav.classList.remove('is-hidden');
+        studioDock.classList.remove('is-visible', 'is-minimized');
+        restorePill.classList.remove('is-visible');
+        document.body.classList.remove('studio-fullscreen');
+      }
+
+      if (nextTab === 'library') renderLibraryView();
+      if (nextTab === 'home') renderHomeView();
+    }
+
+    function exitStudioToHome() {
+      switchTab('home');
+    }
+
+    function minimizeStudioDock() {
+      APP.studio.minimized = true;
+      document.body.classList.add('studio-fullscreen');
+      document.getElementById('studio-bottom-dock').classList.add('is-minimized');
+      document.getElementById('studio-restore-pill').classList.add('is-visible');
+      const turner = document.getElementById('studio-page-turner');
+      if (turner) turner.style.opacity = '0.35';
+    }
+
+    function expandStudioDock() {
+      APP.studio.minimized = false;
+      document.body.classList.remove('studio-fullscreen');
+      document.getElementById('studio-bottom-dock').classList.remove('is-minimized');
+      document.getElementById('studio-restore-pill').classList.remove('is-visible');
+      const turner = document.getElementById('studio-page-turner');
+      if (turner) turner.style.opacity = '1';
+    }
+
+    function selectStudioTool(tool) {
+      if (APP.studio.mode !== 'read') {
+        launchStudioMode('read');
+      }
+      APP.studio.activeTool = tool;
+      document.querySelectorAll('[data-studio-tool]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-studio-tool') === tool);
+      });
+
+      const palette = document.getElementById('studio-sub-palette');
+      const showPalette = tool === 'pen' || tool === 'highlighter' || tool === 'text';
+      if (showPalette) {
+        palette.classList.remove('hidden');
+        palette.classList.add('flex');
+        if (tool === 'highlighter' && APP.studio.inkColor === '#141416') {
+          setAnnotationColor('#FFBE3D');
+        }
+      } else {
+        palette.classList.add('hidden');
+        palette.classList.remove('flex');
+      }
+
+      const annotCanvas = document.getElementById('studio-annotation-canvas');
+      if (annotCanvas) {
+        annotCanvas.style.pointerEvents = tool === 'pan' ? 'none' : 'auto';
+        annotCanvas.style.cursor =
+          tool === 'text' ? 'text' : tool === 'eraser' ? 'cell' : tool === 'pan' ? 'default' : 'crosshair';
+      }
+    }
+
+    function setAnnotationColor(hex) {
+      APP.studio.inkColor = hex;
+      document.querySelectorAll('.ink-swatch').forEach((sw) => {
+        const match = sw.getAttribute('data-ink-color') === hex;
+        sw.className = match
+          ? 'ink-swatch w-6 h-6 rounded-full ring-2 ring-white scale-110 transition-transform'
+          : 'ink-swatch w-6 h-6 rounded-full ring-1 ring-white/40 transition-transform';
+        sw.style.backgroundColor = sw.getAttribute('data-ink-color');
+      });
+    }
+
+    function undoStudioAnnotation() {
+      const pageIdx = APP.studio.currentIndex;
+      const list = APP.studio.annotations[pageIdx];
+      if (list && list.length > 0) {
+        list.pop();
+        redrawStudioAnnotations();
+        showSonnerToast('Undid last annotation', 'cyan');
+      }
+    }
+
+    function openActionSheet() {
+      APP.sheetOpen = true;
+      document.body.classList.add('sheet-open');
+      document.getElementById('action-sheet-backdrop').classList.add('is-visible');
+      const drawer = document.getElementById('action-sheet-drawer');
+      drawer.style.transform = '';
+      drawer.classList.add('is-visible');
+
+      const orb = document.getElementById('detached-plus-orb');
+      orb.classList.add('is-open');
+      orb.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeActionSheet() {
+      APP.sheetOpen = false;
+      document.body.classList.remove('sheet-open');
+      document.getElementById('action-sheet-backdrop').classList.remove('is-visible');
+      const drawer = document.getElementById('action-sheet-drawer');
+      drawer.style.transform = '';
+      drawer.classList.remove('is-visible', 'is-dragging');
+
+      const orb = document.getElementById('detached-plus-orb');
+      orb.classList.remove('is-open');
+      orb.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleActionSheet() {
+      if (APP.sheetOpen) closeActionSheet();
+      else openActionSheet();
+    }
+
+    function setupActionSheetGestures() {
+      const handle = document.getElementById('action-sheet-handle');
+      const drawer = document.getElementById('action-sheet-drawer');
+      let startY = 0;
+      let deltaY = 0;
+
+      handle.addEventListener('touchstart', (e) => {
+        if (!APP.sheetOpen) return;
+        startY = e.touches[0].clientY;
+        deltaY = 0;
+        drawer.classList.add('is-dragging');
+      }, { passive: true });
+
+      handle.addEventListener('touchmove', (e) => {
+        if (!APP.sheetOpen) return;
+        deltaY = Math.max(0, e.touches[0].clientY - startY);
+        drawer.style.transform = `translate3d(-50%, ${deltaY}px, 0)`;
+      }, { passive: true });
+
+      handle.addEventListener('touchend', () => {
+        drawer.classList.remove('is-dragging');
+        if (deltaY > 85) closeActionSheet();
+        else drawer.style.transform = '';
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (APP.sheetOpen) closeActionSheet();
+          closeToolModal();
+        }
+      });
+    }
+
+    /* ========================================================================
+       5. HOME VIEW: SWIPEABLE RECENT / PREVIOUSLY USED HERO DECK
+       ======================================================================== */
+    function renderHomeView() {
+      const deck = document.getElementById('home-swipe-deck');
+
+      if (APP.docs.length === 0) {
+        deck.innerHTML = `
+          <div class="liquid-card glass-hero-coral w-full shrink-0 snap-center relative overflow-hidden rounded-[28px] p-2 text-[#141416]">
+            <div class="absolute inset-0 card-hairline-grid pointer-events-none"></div>
+            <div class="relative z-10 rounded-[20px] p-5">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-[12px] text-[11px] font-extrabold uppercase bg-white/85 text-[#141416]">
+                Empty Workspace
+              </span>
+              <h2 class="display-title text-2xl font-extrabold text-[#141416] mt-3">
+                Import or Create a PDF
+              </h2>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const recentList = APP.docs.slice(0, 6);
+      const heroGradients = [
+        'glass-hero-coral text-[#141416]',
+        'glass-hero-violet text-white',
+        'glass-hero-gold text-[#141416]',
+      ];
+
+      deck.innerHTML = recentList.map((doc, idx) => {
+        const statusTag = idx === 0
+          ? (doc.category === 'edited' ? 'Recently Edited' : 'Active PDF')
+          : 'Previously Used';
+        const gradCls = heroGradients[idx % heroGradients.length];
+        const isDarkText = idx % heroGradients.length !== 1;
+
+        return `
+          <div onclick="openDocAndLaunchStudio('${doc.id}', 'read')"
+               class="liquid-card ${gradCls} w-full shrink-0 snap-center relative overflow-hidden rounded-[28px] p-2 cursor-pointer select-none">
+            <div class="absolute inset-0 card-hairline-grid pointer-events-none"></div>
+
+            <div class="relative z-10 rounded-[20px] p-4 sm:p-5 flex flex-col justify-between min-h-[158px]">
+              <!-- Top Row: Status Pill + Page/Size -->
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-[12px] text-[11px] font-extrabold uppercase tracking-wider ${
+                  isDarkText ? 'bg-white/88 text-[#141416]' : 'bg-black/28 text-white'
+                }">
+                  <span class="w-1.5 h-1.5 rounded-full ${idx === 0 ? 'bg-[#6C5CE7]' : 'bg-[#FFBE3D]'}"></span>
+                  ${statusTag}
+                </span>
+
+                <span class="font-mono tabular-nums text-xs font-bold px-2.5 py-1 rounded-[12px] ${
+                  isDarkText ? 'bg-[#141416]/12 text-[#141416]' : 'bg-white/20 text-white'
+                }">
+                  ${formatDocSummary(doc)}
+                </span>
+              </div>
+
+              <!-- Document Name & Date -->
+              <div class="mt-5">
+                <h2 class="display-title text-2xl font-extrabold leading-tight line-clamp-2">
+                  ${escapeHtml(doc.name)}
+                </h2>
+                <p class="font-mono tabular-nums text-[11px] font-bold opacity-75 mt-1.5">
+                  ${formatDateBadge(doc.updatedAt || doc.createdAt)}
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleHeroSwipeScroll() {
+      const deck = document.getElementById('home-swipe-deck');
+      if (!deck || !deck.clientWidth) return;
+      APP.heroSlideIndex = Math.round(deck.scrollLeft / deck.clientWidth);
+    }
+
+    function scrollHeroDeckTo(index) {
+      const deck = document.getElementById('home-swipe-deck');
+      if (!deck) return;
+      deck.scrollTo({ left: index * deck.clientWidth, behavior: 'smooth' });
+    }
+
+    /* ========================================================================
+       6. LIBRARY VIEW: IMPORTED & EDITED LIST WITH NAME + DATE
+       ======================================================================== */
+    function setLibraryCategory(cat) {
+      APP.libraryCategory = cat;
+      document.querySelectorAll('.lib-cat-pill').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-lib-cat') === cat;
+        btn.className = isSelected
+          ? 'lib-cat-pill tactile-press min-h-[44px] px-4 rounded-full text-xs font-bold bg-[#141416] text-white shadow-sm whitespace-nowrap'
+          : 'lib-cat-pill tactile-press min-h-[44px] px-4 rounded-full text-xs font-bold glass-alabaster text-[#141416] whitespace-nowrap';
+      });
+      renderLibraryView();
+    }
+
+    function renderLibraryView() {
+      const query = (document.getElementById('library-search-input')?.value || '').trim().toLowerCase();
+      let list = APP.docs.filter((d) => !query || d.name.toLowerCase().includes(query));
+
+      if (APP.libraryCategory === 'edited') {
+        list = list.filter((d) => d.category === 'edited' || d.category === 'created');
+      } else if (APP.libraryCategory === 'imported') {
+        list = list.filter((d) => d.category === 'imported');
+      } else if (APP.libraryCategory === 'merged') {
+        list = list.filter((d) => d.category === 'merged');
+      }
+
+      const container = document.getElementById('library-doc-list');
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="glass-alabaster rounded-[28px] p-7 text-center">
+            <p class="text-xs font-bold text-[#585A62]">No matching PDFs</p>
+          </div>
+        `;
+        return;
+      }
+
+      const categoryPills = {
+        imported: { label: 'Imported', cls: 'bg-[#38BDF8]/20 text-[#141416]' },
+        edited: { label: 'Edited', cls: 'bg-[#FF6B57]/20 text-[#141416]' },
+        merged: { label: 'Merged', cls: 'bg-[#6C5CE7]/15 text-[#6C5CE7]' },
+        created: { label: 'Created', cls: 'bg-[#FFBE3D]/35 text-[#141416]' },
+      };
+
+      container.innerHTML = list.map((doc) => {
+        const badge = categoryPills[doc.category] || categoryPills.imported;
+        return `
+          <article class="glass-alabaster rounded-[28px] p-2">
+            <div class="rounded-[20px] p-3.5 space-y-3">
+              <div onclick="openDocAndLaunchStudio('${doc.id}', 'read')" class="cursor-pointer">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase ${badge.cls}">
+                      ${badge.label}
+                    </span>
+                    <span class="font-mono tabular-nums text-[11px] font-semibold text-[#585A62]">
+                      ${formatDocSummary(doc)}
+                    </span>
+                  </div>
+                  <h3 class="text-sm font-extrabold text-[#141416] truncate">${escapeHtml(doc.name)}</h3>
+                  <p class="font-mono tabular-nums text-[11px] font-semibold text-[#585A62] mt-1">
+                    ${doc.category === 'edited' ? 'Edited' : 'Imported'} · ${formatDateBadge(doc.updatedAt || doc.createdAt)}
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#141416]/8">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="openDocAndLaunchStudio('${doc.id}', 'read')"
+                          class="tactile-press min-h-[40px] px-3.5 rounded-[12px] bg-[#141416] text-white text-xs font-bold">
+                    Read
+                  </button>
+                  <button onclick="openDocAndLaunchStudio('${doc.id}', 'edit')"
+                          class="tactile-press min-h-[40px] px-3.5 rounded-[12px] bg-[#6C5CE7] text-white text-xs font-bold">
+                    Edit & Sort
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <button onclick="openRenameDocModal('${doc.id}')"
+                          class="tactile-press min-h-[40px] px-3 rounded-[12px] bg-white text-[#141416] border border-[#141416]/10 text-xs font-bold">
+                    Rename
+                  </button>
+                  <button onclick="openDeleteConfirmModal('${doc.id}')"
+                          class="tactile-press min-h-[40px] px-3 rounded-[12px] bg-white text-[#EB4D4B] border border-[#EB4D4B]/20 text-xs font-bold">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /* ========================================================================
+       7. ADAPTIVE STUDIO WORKSPACE CONTROLLER
+       ======================================================================== */
+    async function launchStudioMode(mode) {
+      APP.studio.mode = mode;
+
+      if (APP.tab !== 'studio') {
+        switchTab('studio');
+      } else {
+        await renderActiveStudioCanvas();
+      }
+    }
+
+    async function openDocAndLaunchStudio(docId, mode = 'read') {
+      await loadDocumentIntoStudio(docId);
+      await launchStudioMode(mode);
+    }
+
+    async function loadDocumentIntoStudio(docId) {
+      const doc = APP.docs.find((d) => d.id === docId);
+      if (!doc) return;
+
+      const cleanBytes = new Uint8Array(doc.bytes);
+      const pdfJsDoc = await pdfjsLib.getDocument({ data: cleanBytes.slice() }).promise;
+
+      APP.studio.docId = doc.id;
+      APP.studio.name = doc.name;
+      APP.studio.bytes = cleanBytes;
+      APP.studio.pdfJsDoc = pdfJsDoc;
+      APP.studio.pages = Array.from({ length: pdfJsDoc.numPages }, (_, i) => ({
+        originalIndex: i,
+        extraRotation: 0,
+      }));
+      APP.studio.currentIndex = 0;
+      APP.studio.zoom = 1.0;
+      APP.studio.deleteSelection = new Set();
+      APP.studio.extractSelection = new Set([1]);
+      APP.studio.annotations = {};
+
+      const titleEl = document.getElementById('studio-header-title');
+      if (titleEl) titleEl.textContent = doc.name;
+    }
+
+    async function renderActiveStudioCanvas() {
+      document.querySelectorAll('.studio-canvas').forEach((el) => el.classList.add('hidden'));
+      const activeCanvas = document.getElementById(`canvas-${APP.studio.mode}`);
+      if (activeCanvas) activeCanvas.classList.remove('hidden');
+
+      const titleEl = document.getElementById('studio-header-title');
+      const backReaderBtn = document.getElementById('btn-back-to-reader');
+      const zoomPill = document.getElementById('studio-zoom-pill');
+      const studioDock = document.getElementById('studio-bottom-dock');
+      const modeInfo = STUDIO_MODES.find((m) => m.id === APP.studio.mode);
+
+      if (APP.studio.mode === 'read') {
+        if (titleEl) titleEl.textContent = APP.studio.name || 'Document.pdf';
+        if (backReaderBtn) backReaderBtn.classList.add('hidden');
+        if (zoomPill) zoomPill.classList.remove('hidden');
+        if (studioDock && !APP.studio.minimized) studioDock.classList.add('is-visible');
+      } else {
+        if (titleEl) titleEl.textContent = modeInfo ? modeInfo.label : 'Studio';
+        if (backReaderBtn) backReaderBtn.classList.remove('hidden');
+        if (zoomPill) zoomPill.classList.add('hidden');
+        if (studioDock) studioDock.classList.remove('is-visible');
+      }
+
+      const mode = APP.studio.mode;
+      if (mode === 'read') {
+        await renderReadPdfCanvas();
+      } else if (mode === 'edit') {
+        await renderEditPageSorterGrid();
+      } else if (mode === 'compress') {
+        const doc = APP.docs.find((d) => d.id === APP.studio.docId);
+        document.getElementById('compress-original-size').textContent = doc ? formatFileSize(doc.size) : '0 KB';
+        document.getElementById('compress-result-card').classList.add('hidden');
+      } else if (mode === 'merge') {
+        renderStudioMergeWorkspace();
+      } else if (mode === 'watermark') {
+        await renderWatermarkPreview();
+      } else if (mode === 'delete') {
+        await renderStudioDeleteGrid();
+      } else if (mode === 'extract') {
+        await renderStudioExtractGrid();
+      } else if (mode === 'pdf2img') {
+        await renderStudioPdfToImageGrid();
+      } else if (mode === 'img2pdf') {
+        renderStudioImgToPdfWorkspace();
+      } else if (mode === 'extractImages') {
+        await scanEmbeddedImagesInPdf();
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       CANVAS A: READ PDF + INTERACTIVE PEN / HIGHLIGHTER / TEXT ANNOTATOR
+       ------------------------------------------------------------------------ */
+    async function renderReadPdfCanvas() {
+      const { pdfJsDoc, pages, currentIndex, zoom } = APP.studio;
+      if (!pdfJsDoc || pages.length === 0) return;
+
+      const entry = pages[currentIndex];
+      document.getElementById('read-page-counter').textContent = `${currentIndex + 1} / ${pages.length}`;
+      const zoomDisp = document.getElementById('read-zoom-display');
+      if (zoomDisp) zoomDisp.textContent = `${Math.round(zoom * 100)}%`;
+      document.getElementById('btn-studio-prev').disabled = currentIndex === 0;
+      document.getElementById('btn-studio-next').disabled = currentIndex >= pages.length - 1;
+
+      const pdfPage = await pdfJsDoc.getPage(entry.originalIndex + 1);
+      const rotation = (((pdfPage.rotate || 0) + entry.extraRotation) % 360 + 360) % 360;
+      const baseVp = pdfPage.getViewport({ scale: 1.0, rotation });
+      const availableWidth = Math.min(window.innerWidth - 28, 860);
+      const fitScale = Math.min(1.35, availableWidth / baseVp.width);
+      const viewport = pdfPage.getViewport({ scale: fitScale * zoom, rotation });
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const canvas = document.getElementById('studio-paper-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = Math.floor(viewport.width * dpr);
+      canvas.height = Math.floor(viewport.height * dpr);
+      canvas.style.width = `${Math.floor(viewport.width)}px`;
+      canvas.style.height = `${Math.floor(viewport.height)}px`;
+
+      const annotCanvas = document.getElementById('studio-annotation-canvas');
+      annotCanvas.width = Math.floor(viewport.width * dpr);
+      annotCanvas.height = Math.floor(viewport.height * dpr);
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, viewport.width, viewport.height);
+      await pdfPage.render({ canvasContext: ctx, viewport }).promise;
+
+      redrawStudioAnnotations();
+    }
+
+    function redrawStudioAnnotations() {
+      const annotCanvas = document.getElementById('studio-annotation-canvas');
+      if (!annotCanvas) return;
+      const ctx = annotCanvas.getContext('2d');
+      const w = annotCanvas.width;
+      const h = annotCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const items = APP.studio.annotations[APP.studio.currentIndex] || [];
+      for (const item of items) {
+        if (item.type === 'pen' || item.type === 'highlighter') {
+          if (!item.points || item.points.length === 0) continue;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = item.color;
+          ctx.globalAlpha = item.type === 'highlighter' ? 0.34 : 0.95;
+          ctx.lineWidth = item.type === 'highlighter' ? Math.max(18, w * 0.028) : Math.max(3, w * 0.0045);
+          ctx.beginPath();
+          ctx.moveTo(item.points[0].x * w, item.points[0].y * h);
+          for (let i = 1; i < item.points.length; i++) {
+            ctx.lineTo(item.points[i].x * w, item.points[i].y * h);
+          }
+          if (item.points.length === 1) {
+            ctx.lineTo(item.points[0].x * w + 0.5, item.points[0].y * h + 0.5);
+          }
+          ctx.stroke();
+          ctx.restore();
+        } else if (item.type === 'text' && item.text) {
+          ctx.save();
+          ctx.fillStyle = item.color || '#141416';
+          const fontSize = Math.max(16, Math.round(w * 0.024));
+          ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.fillText(item.text, item.x * w, item.y * h);
+          ctx.restore();
+        }
+      }
+    }
+
+    function setupStudioAnnotationCanvas() {
+      const annotCanvas = document.getElementById('studio-annotation-canvas');
+      if (!annotCanvas) return;
+
+      const getNormPos = (e) => {
+        const rect = annotCanvas.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+          y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)),
+        };
+      };
+
+      annotCanvas.addEventListener('pointerdown', (e) => {
+        const tool = APP.studio.activeTool;
+        if (tool === 'pan') return;
+        const pos = getNormPos(e);
+        const pageIdx = APP.studio.currentIndex;
+        if (!APP.studio.annotations[pageIdx]) APP.studio.annotations[pageIdx] = [];
+
+        if (tool === 'text') {
+          openInlineTextNoteModal(pos.x, pos.y);
+          return;
+        }
+
+        if (tool === 'eraser') {
+          eraseAnnotationAt(pageIdx, pos.x, pos.y);
+          APP.studio.isDrawing = true;
+          return;
+        }
+
+        APP.studio.isDrawing = true;
+        annotCanvas.setPointerCapture(e.pointerId);
+        const stroke = {
+          type: tool,
+          color: APP.studio.inkColor,
+          points: [pos],
+        };
+        APP.studio.currentStroke = stroke;
+        APP.studio.annotations[pageIdx].push(stroke);
+        redrawStudioAnnotations();
+      });
+
+      annotCanvas.addEventListener('pointermove', (e) => {
+        if (!APP.studio.isDrawing) return;
+        const pos = getNormPos(e);
+        const pageIdx = APP.studio.currentIndex;
+
+        if (APP.studio.activeTool === 'eraser') {
+          eraseAnnotationAt(pageIdx, pos.x, pos.y);
+          return;
+        }
+
+        if (APP.studio.currentStroke) {
+          APP.studio.currentStroke.points.push(pos);
+          redrawStudioAnnotations();
+        }
+      });
+
+      const endStroke = () => {
+        APP.studio.isDrawing = false;
+        APP.studio.currentStroke = null;
+      };
+      annotCanvas.addEventListener('pointerup', endStroke);
+      annotCanvas.addEventListener('pointercancel', endStroke);
+    }
+
+    function eraseAnnotationAt(pageIdx, nx, ny) {
+      const list = APP.studio.annotations[pageIdx];
+      if (!list || list.length === 0) return;
+      const before = list.length;
+      APP.studio.annotations[pageIdx] = list.filter((item) => {
+        if (item.type === 'text') {
+          return Math.hypot(item.x - nx, item.y - ny) > 0.06;
+        }
+        return !item.points.some((pt) => Math.hypot(pt.x - nx, pt.y - ny) < 0.035);
+      });
+      if (APP.studio.annotations[pageIdx].length !== before) {
+        redrawStudioAnnotations();
+      }
+    }
+
+    function openInlineTextNoteModal(nx, ny) {
+      const backdrop = document.getElementById('tool-modal-backdrop');
+      document.getElementById('tool-modal-banner').className =
+        'rounded-[20px] p-4 flex items-center justify-between gap-3 glass-obsidian text-white';
+      document.getElementById('tool-modal-badge').className =
+        'inline-block px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase tracking-wider mb-1 bg-[#FFBE3D] text-[#141416]';
+      document.getElementById('tool-modal-badge').textContent = 'Text Note';
+      document.getElementById('tool-modal-heading').textContent = 'Add Text on Page';
+
+      document.getElementById('tool-modal-content').innerHTML = `
+        <input type="text" id="annot-text-input" placeholder="Type note..."
+               class="w-full min-h-[46px] bg-white border border-[#141416]/15 rounded-[16px] px-4 text-sm font-bold text-[#141416]" />
+        <div class="flex justify-end gap-2">
+          <button onclick="closeToolModal()" class="tactile-press min-h-[42px] px-4 rounded-full bg-white text-[#141416] text-xs font-bold">Cancel</button>
+          <button id="annot-text-save" class="tactile-press min-h-[42px] px-5 rounded-full bg-[#141416] text-white text-xs font-bold">Place Text</button>
+        </div>
+      `;
+
+      const inputEl = document.getElementById('annot-text-input');
+      const commit = () => {
+        const val = inputEl.value.trim();
+        if (val) {
+          const pageIdx = APP.studio.currentIndex;
+          if (!APP.studio.annotations[pageIdx]) APP.studio.annotations[pageIdx] = [];
+          APP.studio.annotations[pageIdx].push({
+            type: 'text',
+            color: APP.studio.inkColor,
+            text: val,
+            x: nx,
+            y: ny,
+          });
+          redrawStudioAnnotations();
+        }
+        closeToolModal();
+      };
+      document.getElementById('annot-text-save').onclick = commit;
+      inputEl.onkeydown = (e) => { if (e.key === 'Enter') commit(); };
+
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      setTimeout(() => inputEl.focus(), 50);
+    }
+
+    async function saveAnnotatedOrCurrentPdf() {
+      const { bytes, name, annotations } = APP.studio;
+      if (!bytes) return;
+
+      const hasAnnotations = Object.values(annotations).some((arr) => arr && arr.length > 0);
+      if (!hasAnnotations) {
+        downloadBytesAsPdf(bytes, name);
+        showSonnerToast(`Exported ${name}`, 'sage');
+        return;
+      }
+
+      try {
+        const pdfDoc = await PDFLib.PDFDocument.load(bytes);
+        const fontBold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+        const pdfPages = pdfDoc.getPages();
+
+        for (const [pageIdxStr, items] of Object.entries(annotations)) {
+          const pageIdx = parseInt(pageIdxStr, 10);
+          const page = pdfPages[pageIdx];
+          if (!page || !items || items.length === 0) continue;
+          const { width, height } = page.getSize();
+
+          for (const item of items) {
+            const hex = item.color || '#141416';
+            const r = parseInt(hex.slice(1, 3), 16) / 255;
+            const g = parseInt(hex.slice(3, 5), 16) / 255;
+            const b = parseInt(hex.slice(5, 7), 16) / 255;
+
+            if ((item.type === 'pen' || item.type === 'highlighter') && item.points.length > 1) {
+              const thickness = item.type === 'highlighter' ? 14 : 2.2;
+              const opacity = item.type === 'highlighter' ? 0.35 : 0.95;
+              for (let i = 1; i < item.points.length; i++) {
+                const p1 = item.points[i - 1];
+                const p2 = item.points[i];
+                page.drawLine({
+                  start: { x: p1.x * width, y: height - p1.y * height },
+                  end: { x: p2.x * width, y: height - p2.y * height },
+                  thickness,
+                  color: PDFLib.rgb(r, g, b),
+                  opacity,
+                });
+              }
+            } else if (item.type === 'text' && item.text) {
+              page.drawText(item.text, {
+                x: item.x * width,
+                y: height - item.y * height,
+                size: 14,
+                font: fontBold,
+                color: PDFLib.rgb(r, g, b),
+              });
+            }
+          }
+        }
+
+        const outBytes = await pdfDoc.save();
+        const outName = name.startsWith('annotated_') ? name : `annotated_${name}`;
+        const record = {
+          id: `doc_${Date.now()}`,
+          name: outName,
+          category: 'edited',
+          pageCount: pdfDoc.getPageCount(),
+          size: outBytes.byteLength,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          bytes: outBytes,
+        };
+
+        await dbPutDoc(record);
+        await syncDocsFromIndexedDB();
+        await loadDocumentIntoStudio(record.id);
+        await renderReadPdfCanvas();
+        downloadBytesAsPdf(outBytes, outName);
+        showSonnerToast(`Saved ${outName}`, 'sage');
+      } catch (err) {
+        console.error(err);
+        showSonnerToast('Save failed', 'coral');
+      }
+    }
+
+    function stepStudioPage(delta) {
+      const next = APP.studio.currentIndex + delta;
+      if (next < 0 || next >= APP.studio.pages.length) return;
+      APP.studio.currentIndex = next;
+      renderReadPdfCanvas();
+    }
+
+    function adjustStudioZoom(delta) {
+      APP.studio.zoom = Math.max(0.5, Math.min(2.0, Math.round((APP.studio.zoom + delta) * 100) / 100));
+      renderReadPdfCanvas();
+    }
+
+    /* ------------------------------------------------------------------------
+       CANVAS B: EDIT PDF — TRUE DRAG-AND-DROP PAGE SORTER & SHIFT REORDER
+       (Dragging page 50 to slot 2 shifts 2->3, 3->4, 4->5 automatically)
+       ------------------------------------------------------------------------ */
+    function movePageToSlot(fromIdx, toIdx) {
+      const pages = APP.studio.pages;
+      if (
+        fromIdx === null ||
+        fromIdx === undefined ||
+        fromIdx === toIdx ||
+        fromIdx < 0 ||
+        toIdx < 0 ||
+        fromIdx >= pages.length ||
+        toIdx >= pages.length
+      ) {
+        return;
+      }
+      const [movedPage] = pages.splice(fromIdx, 1);
+      pages.splice(toIdx, 0, movedPage);
+      APP.studio.currentIndex = toIdx;
+      renderEditPageSorterGrid();
+      showSonnerToast(`Moved page ${fromIdx + 1} → position ${toIdx + 1}`, 'violet');
+    }
+
+    function promptMovePageNumber(fromIdx) {
+      const total = APP.studio.pages.length;
+      const inputEl = document.getElementById(`jump-pos-input-${fromIdx}`);
+      if (!inputEl) return;
+      const target1Based = parseInt(inputEl.value, 10);
+      if (isNaN(target1Based) || target1Based < 1 || target1Based > total) {
+        showSonnerToast(`Enter 1 to ${total}`, 'coral');
+        return;
+      }
+      movePageToSlot(fromIdx, target1Based - 1);
+    }
+
+    async function renderEditPageSorterGrid() {
+      const grid = document.getElementById('edit-page-sorter-grid');
+      const { pdfJsDoc, pages } = APP.studio;
+      if (!pdfJsDoc) return;
+
+      grid.innerHTML = '';
+
+      for (let i = 0; i < pages.length; i++) {
+        const entry = pages[i];
+        const card = document.createElement('div');
+        card.className = 'sorter-page-card glass-alabaster rounded-[22px] p-2.5 flex flex-col gap-2 cursor-grab active:cursor-grabbing';
+        card.setAttribute('draggable', 'true');
+        card.dataset.slotIndex = String(i);
+
+        // Desktop HTML5 Drag-and-Drop
+        card.addEventListener('dragstart', (e) => {
+          APP.studio.dragSourceIndex = i;
+          card.classList.add('is-dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(i));
+        });
+
+        card.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          card.classList.add('is-drop-target');
+        });
+
+        card.addEventListener('dragleave', () => {
+          card.classList.remove('is-drop-target');
+        });
+
+        card.addEventListener('drop', (e) => {
+          e.preventDefault();
+          card.classList.remove('is-drop-target');
+          const fromIdx = APP.studio.dragSourceIndex !== null
+            ? APP.studio.dragSourceIndex
+            : parseInt(e.dataTransfer.getData('text/plain'), 10);
+          APP.studio.dragSourceIndex = null;
+          movePageToSlot(fromIdx, i);
+        });
+
+        card.addEventListener('dragend', () => {
+          card.classList.remove('is-dragging');
+          document.querySelectorAll('.sorter-page-card').forEach((c) => c.classList.remove('is-drop-target'));
+        });
+
+        // Mobile Touch Drag-and-Drop Support
+        card.addEventListener('touchstart', () => {
+          APP.studio.dragSourceIndex = i;
+        }, { passive: true });
+
+        card.addEventListener('touchmove', (e) => {
+          if (APP.studio.dragSourceIndex === null) return;
+          const touch = e.touches[0];
+          const elUnder = document.elementFromPoint(touch.clientX, touch.clientY);
+          const targetCard = elUnder?.closest('.sorter-page-card');
+          document.querySelectorAll('.sorter-page-card').forEach((c) => c.classList.remove('is-drop-target'));
+          if (targetCard && targetCard !== card) {
+            targetCard.classList.add('is-drop-target');
+          }
+        }, { passive: true });
+
+        card.addEventListener('touchend', (e) => {
+          if (APP.studio.dragSourceIndex === null) return;
+          const touch = e.changedTouches[0];
+          const elUnder = document.elementFromPoint(touch.clientX, touch.clientY);
+          const targetCard = elUnder?.closest('.sorter-page-card');
+          document.querySelectorAll('.sorter-page-card').forEach((c) => c.classList.remove('is-drop-target'));
+          if (targetCard) {
+            const toIdx = parseInt(targetCard.dataset.slotIndex, 10);
+            const fromIdx = APP.studio.dragSourceIndex;
+            APP.studio.dragSourceIndex = null;
+            movePageToSlot(fromIdx, toIdx);
+          } else {
+            APP.studio.dragSourceIndex = null;
+          }
+        });
+
+        // Thumbnail Canvas
+        const frame = document.createElement('div');
+        frame.className = 'w-full aspect-[3/4] bg-white rounded-[14px] overflow-hidden flex items-center justify-center border border-black/10 relative';
+        const canvas = document.createElement('canvas');
+        canvas.className = 'max-w-full max-h-full object-contain block pointer-events-none';
+        frame.appendChild(canvas);
+
+        const posBadge = document.createElement('span');
+        posBadge.className = 'absolute top-2 left-2 px-2 py-0.5 rounded-[10px] bg-[#141416] text-white font-mono tabular-nums text-[11px] font-extrabold shadow';
+        posBadge.textContent = `#${i + 1}`;
+        frame.appendChild(posBadge);
+
+        if (entry.extraRotation !== 0) {
+          const rotBadge = document.createElement('span');
+          rotBadge.className = 'absolute top-2 right-2 px-2 py-0.5 rounded-[10px] bg-[#FFBE3D] text-[#141416] font-mono tabular-nums text-[10px] font-extrabold';
+          rotBadge.textContent = `${entry.extraRotation}°`;
+          frame.appendChild(rotBadge);
+        }
+
+        // Direct Position Move Bar (e.g., Move Page 50 directly to #2)
+        const moveBar = document.createElement('div');
+        moveBar.className = 'flex items-center gap-1';
+        moveBar.innerHTML = `
+          <input type="number"
+                 id="jump-pos-input-${i}"
+                 min="1"
+                 max="${pages.length}"
+                 value="${i + 1}"
+                 aria-label="Target page position"
+                 class="w-12 h-8 rounded-[10px] bg-white border border-[#141416]/12 text-center font-mono tabular-nums text-xs font-bold text-[#141416]" />
+          <button type="button"
+                  onclick="promptMovePageNumber(${i})"
+                  class="flex-1 h-8 rounded-[10px] bg-[#6C5CE7]/15 hover:bg-[#6C5CE7] hover:text-white text-[#6C5CE7] text-[11px] font-extrabold transition-colors">
+            Move
+          </button>
+        `;
+
+        // Rotate & Delete Action Row
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-1';
+        actions.innerHTML = `
+          <button type="button"
+                  onclick="rotateSorterPage(${i}, 90)"
+                  class="flex-1 h-8 rounded-[10px] bg-white hover:bg-[#141416] hover:text-white text-[#141416] text-xs font-bold border border-[#141416]/10 transition-colors">
+            ↻ 90°
+          </button>
+          <button type="button"
+                  onclick="removeSorterPage(${i})"
+                  class="w-9 h-8 rounded-[10px] bg-white hover:bg-[#EB4D4B] hover:text-white text-[#EB4D4B] text-xs font-bold border border-[#EB4D4B]/20 transition-colors">
+            ✕
+          </button>
+        `;
+
+        card.appendChild(frame);
+        card.appendChild(moveBar);
+        card.appendChild(actions);
+        grid.appendChild(card);
+
+        try {
+          const pdfPage = await pdfJsDoc.getPage(entry.originalIndex + 1);
+          const rot = (((pdfPage.rotate || 0) + entry.extraRotation) % 360 + 360) % 360;
+          const vp = pdfPage.getViewport({ scale: 0.35, rotation: rot });
+          canvas.width = vp.width;
+          canvas.height = vp.height;
+          await pdfPage.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+        } catch (err) {
+          console.warn('Sorter thumbnail error', err);
+        }
+      }
+    }
+
+    function rotateSorterPage(index, deg) {
+      const p = APP.studio.pages[index];
+      if (!p) return;
+      p.extraRotation = ((p.extraRotation + deg) % 360 + 360) % 360;
+      renderEditPageSorterGrid();
+    }
+
+    function removeSorterPage(index) {
+      if (APP.studio.pages.length <= 1) {
+        showSonnerToast('At least 1 page must remain', 'gold');
+        return;
+      }
+      APP.studio.pages.splice(index, 1);
+      renderEditPageSorterGrid();
+    }
+
+    async function resetStudioEdits() {
+      if (!APP.studio.docId) return;
+      await loadDocumentIntoStudio(APP.studio.docId);
+      await renderEditPageSorterGrid();
+      showSonnerToast('Reset page order', 'cyan');
+    }
+
+    async function exportModifiedStudioPdf() {
+      const { bytes, pages, name } = APP.studio;
+      if (!bytes || pages.length === 0) return;
+
+      try {
+        const srcDoc = await PDFLib.PDFDocument.load(bytes);
+        const outDoc = await PDFLib.PDFDocument.create();
+        if (srcDoc.getTitle()) outDoc.setTitle(srcDoc.getTitle());
+
+        for (const p of pages) {
+          const [copied] = await outDoc.copyPages(srcDoc, [p.originalIndex]);
+          const currentRot = copied.getRotation().angle || 0;
+          copied.setRotation(PDFLib.degrees(((currentRot + p.extraRotation) % 360 + 360) % 360));
+          outDoc.addPage(copied);
+        }
+
+        const outBytes = await outDoc.save();
+        const outName = name.startsWith('edited_') ? name : `edited_${name}`;
+        const savedRecord = {
+          id: `doc_${Date.now()}`,
+          name: outName,
+          category: 'edited',
+          pageCount: pages.length,
+          size: outBytes.byteLength,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          bytes: outBytes,
+        };
+
+        await dbPutDoc(savedRecord);
+        await syncDocsFromIndexedDB();
+        await loadDocumentIntoStudio(savedRecord.id);
+        downloadBytesAsPdf(outBytes, outName);
+        showSonnerToast(`Saved ${outName}`, 'sage');
+      } catch (err) {
+        console.error(err);
+        showSonnerToast('Export failed', 'coral');
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       CANVAS C: COMPRESS PDF
+       ------------------------------------------------------------------------ */
+    function setCompressPreset(id, quality, scale) {
+      APP.studio.compressPreset = { id, quality, scale };
+      document.querySelectorAll('.comp-preset-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-comp-preset') === id;
+        btn.className = active
+          ? 'comp-preset-btn tactile-press min-h-[56px] rounded-[16px] p-2.5 text-center border bg-[#141416] text-white border-[#141416] text-xs font-bold'
+          : 'comp-preset-btn tactile-press min-h-[56px] rounded-[16px] p-2.5 text-center border bg-white text-[#141416] border-[#141416]/10 text-xs font-bold';
+      });
+    }
+
+    async function runStudioCompress() {
+      const { pdfJsDoc, name, bytes } = APP.studio;
+      if (!pdfJsDoc || !bytes) return;
+
+      const btn = document.getElementById('btn-run-compress');
+      btn.disabled = true;
+      btn.textContent = 'Compressing...';
+
+      try {
+        const { quality, scale } = APP.studio.compressPreset;
+        const outPdf = await PDFLib.PDFDocument.create();
+        outPdf.setTitle(`Compressed_${name}`);
+
+        for (let i = 1; i <= pdfJsDoc.numPages; i++) {
+          const page = await pdfJsDoc.getPage(i);
+          const origVp = page.getViewport({ scale: 1.0 });
+          const renderVp = page.getViewport({ scale });
+
+          const c = document.createElement('canvas');
+          c.width = Math.floor(renderVp.width);
+          c.height = Math.floor(renderVp.height);
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, c.width, c.height);
+          await page.render({ canvasContext: ctx, viewport: renderVp }).promise;
+
+          const jpgDataUrl = c.toDataURL('image/jpeg', quality);
+          const jpgBytes = await (await fetch(jpgDataUrl)).arrayBuffer();
+          const jpgImg = await outPdf.embedJpg(jpgBytes);
+
+          const newPage = outPdf.addPage([origVp.width, origVp.height]);
+          newPage.drawImage(jpgImg, {
+            x: 0,
+            y: 0,
+            width: origVp.width,
+            height: origVp.height,
+          });
+        }
+
+        const outBytes = await outPdf.save({ useObjectStreams: true });
+        const origSize = bytes.byteLength;
+        const newSize = outBytes.byteLength;
+        const savedPct = Math.max(0, Math.round(((origSize - newSize) / origSize) * 100));
+
+        document.getElementById('compress-result-stats').textContent =
+          `${formatFileSize(origSize)} → ${formatFileSize(newSize)}`;
+        document.getElementById('compress-saved-badge').textContent =
+          savedPct > 0 ? `-${savedPct}%` : 'Optimized';
+        document.getElementById('compress-result-card').classList.remove('hidden');
+
+        const outName = `compressed_${name}`;
+        const record = {
+          id: `doc_${Date.now()}`,
+          name: outName,
+          category: 'edited',
+          pageCount: pdfJsDoc.numPages,
+          size: newSize,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          bytes: outBytes,
+        };
+
+        await dbPutDoc(record);
+        await syncDocsFromIndexedDB();
+        downloadBytesAsPdf(outBytes, outName);
+        showSonnerToast(`Compressed to ${formatFileSize(newSize)}`, 'cyan');
+      } catch (err) {
+        console.error(err);
+        showSonnerToast('Compression failed', 'coral');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Compress & Save PDF';
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       CANVAS D: MERGE PDF
+       ------------------------------------------------------------------------ */
+    function renderStudioMergeWorkspace() {
+      if (APP.mergeIds.length === 0 && APP.docs.length > 0) {
+        APP.mergeIds = APP.docs.slice(0, 2).map((d) => d.id);
+      }
+      const selected = APP.mergeIds.map((id) => APP.docs.find((d) => d.id === id)).filter(Boolean);
+      const available = APP.docs.filter((d) => !APP.mergeIds.includes(d.id));
+      const box = document.getElementById('studio-merge-workspace');
+
+      box.innerHTML = `
+        <div class="space-y-2">
+          ${selected.map((doc, idx) => `
+            <div class="rounded-[18px] p-3 bg-white border border-[#141416]/10 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-[10px] bg-[#6C5CE7] text-white font-mono tabular-nums text-xs font-bold flex items-center justify-center shrink-0">
+                  ${idx + 1}
+                </span>
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-[#141416] truncate">${escapeHtml(doc.name)}</p>
+                  <p class="font-mono tabular-nums text-[10px] text-[#585A62]">${formatDocSummary(doc)}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="reorderMergeQueue(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-8 h-8 rounded-[10px] bg-[#F4F1EA] text-xs font-bold disabled:opacity-30">↑</button>
+                <button onclick="reorderMergeQueue(${idx}, 1)" ${idx === selected.length - 1 ? 'disabled' : ''} class="w-8 h-8 rounded-[10px] bg-[#F4F1EA] text-xs font-bold disabled:opacity-30">↓</button>
+                <button onclick="removeFromMergeQueue('${doc.id}')" class="w-8 h-8 rounded-[10px] bg-[#EB4D4B]/15 text-[#EB4D4B] text-xs font-bold">✕</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        ${available.length > 0 ? `
+          <div class="flex flex-wrap gap-1.5">
+            ${available.map((d) => `
+              <button onclick="addToMergeQueue('${d.id}')"
+                      class="tactile-press min-h-[36px] px-3 rounded-full bg-white hover:bg-[#141416] hover:text-white text-[#141416] border border-[#141416]/10 text-xs font-bold truncate max-w-[200px]">
+                + ${escapeHtml(d.name)}
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <button onclick="executeStudioMerge()" ${selected.length < 2 ? 'disabled' : ''}
+                class="tactile-press w-full min-h-[48px] rounded-full bg-[#141416] text-white text-xs font-extrabold disabled:opacity-40 shadow-lg">
+          Merge ${selected.length} PDFs (${selected.reduce((s, d) => s + d.pageCount, 0)} pages) ↓
+        </button>
+      `;
+    }
+
+    function addToMergeQueue(id) {
+      if (!APP.mergeIds.includes(id)) APP.mergeIds.push(id);
+      renderStudioMergeWorkspace();
+    }
+    function removeFromMergeQueue(id) {
+      APP.mergeIds = APP.mergeIds.filter((x) => x !== id);
+      renderStudioMergeWorkspace();
+    }
+    function reorderMergeQueue(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= APP.mergeIds.length) return;
+      [APP.mergeIds[idx], APP.mergeIds[target]] = [APP.mergeIds[target], APP.mergeIds[idx]];
+      renderStudioMergeWorkspace();
+    }
+
+    async function executeStudioMerge() {
+      const selected = APP.mergeIds.map((id) => APP.docs.find((d) => d.id === id)).filter(Boolean);
+      if (selected.length < 2) return;
+
+      try {
+        const merged = await PDFLib.PDFDocument.create();
+        merged.setTitle('Merged_PDF_Studio');
+        for (const doc of selected) {
+          const src = await PDFLib.PDFDocument.load(doc.bytes);
+          const copied = await merged.copyPages(src, src.getPageIndices());
+          copied.forEach((p) => merged.addPage(p));
+        }
+
+        const outBytes = await merged.save();
+        const outName = `Merged_${selected.length}_Docs_${Date.now().toString().slice(-4)}.pdf`;
+        const record = {
+          id: `doc_${Date.now()}`,
+          name: outName,
+          category: 'merged',
+          pageCount: merged.getPageCount(),
+          size: outBytes.byteLength,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          bytes: outBytes,
+        };
+
+        await dbPutDoc(record);
+        await syncDocsFromIndexedDB();
+        await openDocAndLaunchStudio(record.id, 'read');
+        downloadBytesAsPdf(outBytes, outName);
+        showSonnerToast(`Merged ${record.pageCount} pages`, 'gold');
+      } catch (err) {
+        console.error(err);
+        showSonnerToast('Merge failed', 'coral');
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       CANVAS E: WATERMARK PDF
+       ------------------------------------------------------------------------ */
+    async function renderWatermarkPreview() {
+      const text = document.getElementById('wm-text-input')?.value || 'CONFIDENTIAL';
+      const color = document.getElementById('wm-color-select')?.value || '#FF6B57';
+      const opacity = document.getElementById('wm-opacity-select')?.value || '0.35';
+
+      const overlay = document.getElementById('wm-overlay-text');
+      if (overlay) {
+        overlay.textContent = text;
+        overlay.style.color = color;
+        overlay.style.opacity = opacity;
+      }
+
+      const { pdfJsDoc } = APP.studio;
+      if (!pdfJsDoc) return;
+      const page = await pdfJsDoc.getPage(1);
+      const vp = page.getViewport({ scale: 0.45 });
+      const canvas = document.getElementById('wm-preview-canvas');
+      canvas.width = vp.width;
+      canvas.height = vp.height;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+    }
+
+    async function runStudioWatermark() {
+      const { bytes, name } = APP.studio;
+      if (!bytes) return;
+
+      try {
+        const text = (document.getElementById('wm-text-input')?.value || 'CONFIDENTIAL').trim() || 'WATERMARK';
+        const hex = document.getElementById('wm-color-select')?.value || '#FF6B57';
+        const opacity = parseFloat(document.getElementById('wm-opacity-select')?.value || '0.35');
+
+        const r = parseInt(hex.slice(1, 3), 16) / 255;
+        const g = parseInt(hex.slice(3, 5), 16) / 255;
+        const b = parseInt(hex.slice(5, 7), 16) / 255;
+
+        const pdfDoc = await PDFLib.PDFDocument.load(bytes);
+        const font = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+
+        for (const page of pdfDoc.getPages()) {
+          const { width, height } = page.getSize();
+          const fontSize = Math.max(24, Math.min(54, Math.floor(width / Math.max(6, text.length * 0.7))));
+          const textW = font.widthOfTextAtSize(text, fontSize);
+          page.drawText(text, {
+            x: Math.max(24, (width - textW * 0.85) / 2),
+            y: height / 2 - fontSize / 2,
+            size: fontSize,
+            font,
+            color: PDFLib.rgb(r, g, b),
+            opacity,
+            rotate: PDFLib.degrees(32),
+          });
+        }
+
+        const outBytes = await pdfDoc.save();
+        const outName = `watermarked_${name}`;
+        const record = {
+          id: `doc_${Date.now()}`,
+          name: outName,
+          category: 'edited',
+          pageCount: pdfDoc.getPageCount(),
+          size: outBytes.byteLength,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          bytes: outBytes,
+        };
+
+        await dbPutDoc(record);
+        await syncDocsFromIndexedDB();
+        await openDocAndLaunchStudio(record.id, 'read');
+        downloadBytesAsPdf(outBytes, outName);
+        showSonnerToast(`Applied watermark to ${outName}`, 'coral');
+      } catch (err) {
+        console.error(err);
+        showSonnerToast('Watermark failed', 'coral');
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       CANVAS F: DELETE PAGES
+       ------------------------------------------------------------------------ */
+    async function renderStudioDeleteGrid() {
+      const grid = document.getElementById('studio-delete-grid');
+      const { pdfJsDoc, deleteSelection } = APP.studio;
+      if (!pdfJsDoc) return;
+
+      grid.innerHTML = '';
+      for (let i = 1; i <= pdfJsDoc.numPages; i++) {
+        const marked = deleteSelection.has(i);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.onclick = () => {
+          if (deleteSelection.has(i)) deleteSelection.delete(i);
+          else deleteSelection.add(i);
+          renderStudioDeleteGrid();
+        };
+        card.className = `tactile-press rounded-[20px] p-2.5 border flex flex-col items-center gap-2 transition-colors ${
+          marked
+            ? 'bg-[#EB4D4B] text-white border-[#EB4D4B] shadow-md'
+            : 'bg-white text-[#141416] border-[#141416]/10'
+        }`;
+
+        const frame = document.createElement('div');
+        frame.className = 'w-full aspect-[3/4] bg-white rounded-[12px] overflow-hidden flex items-center justify-center border border-black/10';
+        const c = document.createElement('canvas');
+        c.className = 'max-w-full max-h-full object-contain block';
+        frame.appendChild(c);
+
+        const label = document.createElement('div');
+        label.className = 'w-full flex items-center justify-between font-mono tabular-nums text-xs font-extrabold px-1';
+        label.innerHTML = `<span>#${i}</span><span>${marked ? 'Remove' : 'Keep'}</span>`;
+
+        card.appendChild(frame);
+        card.appendChild(label);
+        grid.appendChild(card);
+
+        const p = await pdfJsDoc.getPage(i);
+        const vp = p.getViewport({ scale: 0.32 });
+        c.width = vp.width;
+        c.height = vp.height;
+        await p.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      }
+    }
+
+    async function runStudioDeletePages() {
+      const { bytes, name, pdfJsDoc, deleteSelection } = APP.studio;
+      if (!pdfJsDoc || deleteSelection.size === 0) {
+        showSonnerToast('Tap pages to mark for deletion', 'gold');
+        return;
+      }
+      if (deleteSelection.size >= pdfJsDoc.numPages) {
+        showSonnerToast('At least 1 page must remain', 'coral');
+        return;
+      }
+
+      try {
+        const keepZeroBased = [];
+        for (let i = 1; i <= pdfJsDoc.numPages; i++) {
+          if (!deleteSelection.has(i)) keepZeroBased.push(i - 1);
+        }
+
+        const src = await PDFLib.PDFDocument.load(bytes);
+        const out = await PDFLib.PDFDocument.create();
+        const copied = await out.copyPages(src, keepZeroBased);
+        copied.forEach((p) => out.addPage(p));
+
+        const outBytes = await out.save();
+        const outName = `trimmed_${name}`;
+        const record = {
+          id: `doc_${Date.now()}`,
+          name: outName,
+          category: 'edited',
+          pageCount: keepZeroBased.length,
+          size: outBytes.byteLength,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          bytes: outBytes,
+        };
+
+        await dbPutDoc(record);
+        await syncDocsFromIndexedDB();
+        await openDocAndLaunchStudio(record.id, 'read');
+        downloadBytesAsPdf(outBytes, outName);
+        showSonnerToast(`Deleted ${deleteSelection.size} page(s)`, 'coral');
+      } catch (err) {
+        console.error(err);
+        showSonnerToast('Delete failed', 'coral');
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       CANVAS G: EXTRACT PAGES
+       ------------------------------------------------------------------------ */
+    async function renderStudioExtractGrid() {
+      const grid = document.getElementById('studio-extract-grid');
+      const { pdfJsDoc, extractSelection } = APP.studio;
+      if (!pdfJsDoc) return;
+
+      const rangeInput = document.getElementById('studio-extract-range');
+      if (rangeInput && document.activeElement !== rangeInput) {
+        rangeInput.value = formatPagesToRange(extractSelection);
+      }
+
+      grid.innerHTML = '';
+      for (let i = 1; i <= pdfJsDoc.numPages; i++) {
+        const active = extractSelection.has(i);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.onclick = () => {
+          if (extractSelection.has(i)) extractSelection.delete(i);
+          else extractSelection.add(i);
+          renderStudioExtractGrid();
+        };
+        card.className = `tactile-press rounded-[20px] p-2.5 border flex flex-col items-center gap-2 transition-colors ${
+          active
+            ? 'bg-[#38BDF8] text-white border-[#38BDF8] shadow-md'
+            : 'bg-white text-[#141416] border-[#141416]/10'
+        }`;
+
+        const frame = document.createElement('div');
+        frame.className = 'w-full aspect-[3/4] bg-white rounded-[12px] overflow-hidden flex items-center justify-center border border-black/10';
+        const c = document.createElement('canvas');
+        c.className = 'max-w-full max-h-full object-contain block';
+        frame.appendChild(c);
+
+        const label = document.createElement('div');
+        label.className = 'w-full flex items-center justify-between font-mono tabular-nums text-xs font-extrabold px-1';
+        label.innerHTML = `<span>#${i}</span><span>${active ? 'Selected' : 'Tap'}</span>`;
+
+        card.appendChild(frame);
+        card.appendChild(label);
+        grid.appendChild(card);
+
+        const p = await pdfJsDoc.getPage(i);
+        const vp = p.getViewport({ scale: 0.32 });
+        c.width = vp.width;
+        c.height = vp.height;
+        await p.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      }
+    }
+
+    function handleStudioExtractRangeInput(raw) {
+      const maxPages = APP.studio.pdfJsDoc?.numPages || 1;
+      const parsed = new Set();
+      for (const tok of raw.split(',').map((s) => s.trim()).filter(Boolean)) {
+        if (/^\d+$/.test(tok)) {
+          const n = parseInt(tok, 10);
+          if (n >= 1 && n <= maxPages) parsed.add(n);
+        } else if (/^(\d+)\s*-\s*(\d+)$/.test(tok)) {
+          const m = tok.match(/^(\d+)\s*-\s*(\d+)$/);
+          const a = parseInt(m[1], 10);
+          const b = parseInt(m[2], 10);
+          if (a >= 1 && b <= maxPages && a <= b) {
+            for (let k = a; k <= b; k++) parsed.add(k);
+          }
+        }
+      }
+      APP.studio.extractSelection = parsed;
+      renderStudioExtractGrid();
+    }
+
+    function formatPagesToRange(set) {
+      const nums = Array.from(set).sort((a, b) => a - b);
+      if (nums.length === 0) return '';
+      const out = [];
+      let start = nums[0];
+      let prev = nums[0];
+      for (let i = 1; i < nums.length; i++) {
+        if (nums[i] === prev + 1) prev = nums[i];
+        else {
+          out.push(start === prev ? `${start}` : `${start}-${prev}`);
+          start = prev = nums[i];
+        }
+      }
+      out.push(start === prev ? `${start}` : `${start}-${prev}`);
+      return out.join(', ');
+    }
+
+    async function runStudioExtractPages() {
+      const { bytes, name, extractSelection } = APP.studio;
+      if (!bytes || extractSelection.size === 0) {
+        showSonnerToast('Select at least 1 page', 'gold');
+        return;
+      }
+
+      try {
+        const zeroBased = Array.from(extractSelection).sort((a, b) => a - b).map((n) => n - 1);
+        const src = await PDFLib.PDFDocument.load(bytes);
+        const out = await PDFLib.PDFDocument.create();
+        const copied = await out.copyPages(src, zeroBased);
+        copied.forEach((p) => out.addPage(p));
+
+        const outBytes = await out.save();
+        const outName = `extracted_${name}`;
+        const record = {
+          id: `doc_${Date.now()}`,
+          name: outName,
+          category: 'created',
+          pageCount: zeroBased.length,
+          size: outBytes.byteLength,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          bytes: outBytes,
+        };
+
+        await dbPutDoc(record);
+        await syncDocsFromIndexedDB();
+        await openDocAndLaunchStudio(record.id, 'read');
+        downloadBytesAsPdf(outBytes, outName);
+        showSonnerToast(`Extracted ${zeroBased.length} page(s)`, 'cyan');
+      } catch (err) {
+        console.error(err);
+        showSonnerToast('Extract failed', 'coral');
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       CANVAS H: PDF TO IMAGE
+       ------------------------------------------------------------------------ */
+    async function renderStudioPdfToImageGrid() {
+      const grid = document.getElementById('studio-pdf2img-grid');
+      const { pdfJsDoc } = APP.studio;
+      if (!pdfJsDoc) return;
+
+      grid.innerHTML = '';
+      for (let i = 1; i <= pdfJsDoc.numPages; i++) {
+        const card = document.createElement('div');
+        card.className = 'rounded-[20px] p-2.5 bg-white border border-[#141416]/10 flex flex-col gap-2';
+
+        const frame = document.createElement('div');
+        frame.className = 'w-full aspect-[3/4] bg-[#F4F1EA] rounded-[12px] overflow-hidden flex items-center justify-center';
+        const c = document.createElement('canvas');
+        c.className = 'max-w-full max-h-full object-contain block';
+        frame.appendChild(c);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => downloadSinglePdfPageAsImage(i);
+        btn.className = 'tactile-press w-full min-h-[38px] rounded-[12px] bg-[#141416] text-white text-xs font-bold';
+        btn.textContent = `Download Page ${i} ↓`;
+
+        card.appendChild(frame);
+        card.appendChild(btn);
+        grid.appendChild(card);
+
+        const p = await pdfJsDoc.getPage(i);
+        const vp = p.getViewport({ scale: 0.35 });
+        c.width = vp.width;
+        c.height = vp.height;
+        await p.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      }
+    }
+
+    async function downloadSinglePdfPageAsImage(pageNum) {
+      const { pdfJsDoc, name } = APP.studio;
+      if (!pdfJsDoc) return;
+      const fmt = document.getElementById('pdf2img-format')?.value || 'png';
+      const mime = fmt === 'jpeg' ? 'image/jpeg' : 'image/png';
+      const ext = fmt === 'jpeg' ? 'jpg' : 'png';
+
+      const page = await pdfJsDoc.getPage(pageNum);
+      const vp = page.getViewport({ scale: 2.0 });
+      const c = document.createElement('canvas');
+      c.width = Math.floor(vp.width);
+      c.height = Math.floor(vp.height);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+      c.toBlob((blob) => {
+        if (blob) {
+          const baseName = name.replace(/\.pdf$/i, '');
+          downloadBlob(blob, `${baseName}_page_${pageNum}.${ext}`);
+          showSonnerToast(`Downloaded Page ${pageNum} (${ext.toUpperCase()})`, 'sage');
+        }
+      }, mime, 0.92);
+    }
+
+    async function downloadAllPdfPagesAsImages() {
+      const { pdfJsDoc } = APP.studio;
+      if (!pdfJsDoc) return;
+      for (let i = 1; i <= pdfJsDoc.numPages; i++) {
+        await downloadSinglePdfPageAsImage(i);
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       CANVAS I: IMAGE TO PDF
+       ------------------------------------------------------------------------ */
+    function renderStudioImgToPdfWorkspace() {
+      const box = document.getElementById('studio-img2pdf-workspace');
+      const imgs = APP.imagesQueue;
+
+      box.innerHTML = `
+        ${imgs.length === 0 ? `
+          <div class="rounded-[20px] p-6 bg-white/80 text-center">
+            <p class="text-xs font-bold text-[#585A62]">Upload JPG, PNG, or WebP images above</p>
+          </div>
+        ` : `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            ${imgs.map((img, idx) => `
+              <div class="rounded-[18px] p-2 bg-white border border-[#141416]/10 flex flex-col gap-1.5">
+                <div class="relative aspect-[4/3] rounded-[12px] overflow-hidden bg-black/5">
+                  <img src="${img.dataUrl}" alt="${escapeHtml(img.name)}" class="w-full h-full object-cover" />
+                  <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded-[8px] bg-[#141416] text-white font-mono tabular-nums text-[9px] font-bold">
+                    #${idx + 1}
+                  </span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button onclick="moveImgQueue(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="flex-1 h-8 rounded-[10px] bg-[#F4F1EA] text-xs font-bold disabled:opacity-30">←</button>
+                  <button onclick="moveImgQueue(${idx}, 1)" ${idx === imgs.length - 1 ? 'disabled' : ''} class="flex-1 h-8 rounded-[10px] bg-[#F4F1EA] text-xs font-bold disabled:opacity-30">→</button>
+                  <button onclick="removeImgQueue(${idx})" class="w-8 h-8 rounded-[10px] bg-[#EB4D4B]/15 text-[#EB4D4B] text-xs font-bold">✕</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-extrabold uppercase text-[#585A62] mb-1">Page Size</label>
+            <select id="img2pdf-size" class="w-full min-h-[44px] bg-white border border-[#141416]/12 rounded-[14px] px-3 text-xs font-bold text-[#141416]">
+              <option value="a4" selected>A4</option>
+              <option value="letter">Letter</option>
+              <option value="fit">Fit Image</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold uppercase text-[#585A62] mb-1">Margin</label>
+            <select id="img2pdf-margin" class="w-full min-h-[44px] bg-white border border-[#141416]/12 rounded-[14px] px-3 text-xs font-bold text-[#141416]">
+              <option value="0">None</option>
+              <option value="24" selected>Compact</option>
+              <option value="48">Wide</option>
+            </select>
+          </div>
+        </div>
+
+        <button onclick="compileImagesQueueToPdf()" ${imgs.length === 0 ? 'disabled' : ''}
+                class="tactile-press w-full min-h-[48px] rounded-full bg-[#141416] text-white text-xs font-extrabold disabled:opacity-40 shadow-lg">
+          Create PDF (${imgs.length} images) ↓
+        </button>
+      `;
+    }
+
+    function moveImgQueue(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= APP.imagesQueue.length) return;
+      [APP.imagesQueue[idx], APP.imagesQueue[target]] = [APP.imagesQueue[target], APP.imagesQueue[idx]];
+      renderStudioImgToPdfWorkspace();
+    }
+
+    function removeImgQueue(idx) {
+      APP.imagesQueue.splice(idx, 1);
+      renderStudioImgToPdfWorkspace();
+    }
+
+    async function seedSampleImagePlates() {
+      const samples = [
+        { title: 'Coral Aura Plate', c1: '#FF6B57', c2: '#FFBE3D' },
+        { title: 'Violet Glass Plate', c1: '#6C5CE7', c2: '#38BDF8' },
+      ];
+      for (const s of samples) {
+        const c = document.createElement('canvas');
+        c.width = 640;
+        c.height = 480;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 640, 480);
+        g.addColorStop(0, s.c1);
+        g.addColorStop(1, s.c2);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 640, 480);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 34px sans-serif';
+        ctx.fillText(s.title, 40, 405);
+
+        const dataUrl = c.toDataURL('image/png');
+        const bytes = new Uint8Array(await (await fetch(dataUrl)).arrayBuffer());
+        APP.imagesQueue.push({
+          id: `img_${Date.now()}_${Math.random()}`,
+          name: `${s.title}.png`,
+          type: 'PNG',
+          dataUrl,
+          bytes,
+        });
+      }
+      renderStudioImgToPdfWorkspace();
+    }
+
+    async function compileImagesQueueToPdf() {
+      if (APP.imagesQueue.length === 0) return;
+      try {
+        const sizeMode = document.getElementById('img2pdf-size')?.value || 'a4';
+        const marginPt = parseInt(document.getElementById('img2pdf-margin')?.value || '24', 10);
+        const pdf = await PDFLib.PDFDocument.create();
+
+        for (const item of APP.imagesQueue) {
+          const embedded = item.type === 'JPG'
+            ? await pdf.embedJpg(item.bytes)
+            : await pdf.embedPng(item.bytes);
+
+          let pw = 595.28;
+          let ph = 841.89;
+          if (sizeMode === 'letter') { pw = 612; ph = 792; }
+          else if (sizeMode === 'fit') { pw = embedded.width + marginPt * 2; ph = embedded.height + marginPt * 2; }
+
+          const page = pdf.addPage([pw, ph]);
+          const availW = Math.max(10, pw - marginPt * 2);
+          const availH = Math.max(10, ph - marginPt * 2);
+          const scale = Math.min(availW / embedded.width, availH / embedded.height);
+          const dw = embedded.width * scale;
+          const dh = embedded.height * scale;
+
+          page.drawImage(embedded, {
+            x: (pw - dw) / 2,
+            y: (ph - dh) / 2,
+            width: dw,
+            height: dh,
+          });
+        }
+
+        const outBytes = await pdf.save();
+        const outName = `Images_PDF_${Date.now().toString().slice(-4)}.pdf`;
+        const record = {
+          id: `doc_${Date.now()}`,
+          name: outName,
+          category: 'created',
+          pageCount: APP.imagesQueue.length,
+          size: outBytes.byteLength,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          bytes: outBytes,
+        };
+
+        APP.imagesQueue = [];
+        await dbPutDoc(record);
+        await syncDocsFromIndexedDB();
+        await openDocAndLaunchStudio(record.id, 'read');
+        downloadBytesAsPdf(outBytes, outName);
+        showSonnerToast(`Created ${outName}`, 'gold');
+      } catch (err) {
+        console.error(err);
+        showSonnerToast('Failed to compile images', 'coral');
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       CANVAS J: WORD TO PDF (.DOCX ZIP XML EXTRACTOR + TEXT COMPILER)
+       ------------------------------------------------------------------------ */
+    async function extractTextFromDocxFile(file) {
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const view = new DataView(buf.buffer);
+      let offset = 0;
+
+      while (offset + 30 < buf.length) {
+        const sig = view.getUint32(offset, true);
+        if (sig !== 0x04034b50) break; // Local file header signature
+
+        const method = view.getUint16(offset + 8, true);
+        const compSize = view.getUint32(offset + 18, true);
+        const nameLen = view.getUint16(offset + 26, true);
+        const extraLen = view.getUint16(offset + 28, true);
+
+        const nameBytes = buf.slice(offset + 30, offset + 30 + nameLen);
+        const entryName = new TextDecoder().decode(nameBytes);
+        const dataStart = offset + 30 + nameLen + extraLen;
+        const dataEnd = dataStart + compSize;
+
+        if (entryName === 'word/document.xml') {
+          const rawSlice = buf.slice(dataStart, dataEnd);
+          let xmlText = '';
+
+          if (method === 0) {
+            xmlText = new TextDecoder().decode(rawSlice);
+          } else if (method === 8 && typeof DecompressionStream !== 'undefined') {
+            const ds = new DecompressionStream('deflate-raw');
+            const writer = ds.writable.getWriter();
+            writer.write(rawSlice);
+            writer.close();
+            const decompressed = await new Response(ds.readable).arrayBuffer();
+            xmlText = new TextDecoder().decode(decompressed);
+          }
+
+          if (xmlText) {
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(xmlText, 'application/xml');
+            const paragraphs = Array.from(xmlDoc.getElementsByTagNameNS('*', 'p'));
+            return paragraphs
+              .map((p) =>
+                Array.from(p.getElementsByTagNameNS('*', 't'))
+                  .map((t) => t.textContent)
+                  .join('')
+              )
+              .join('\n\n')
+              .trim();
+          }
+        }
+        offset = dataEnd;
+      }
+      return '';
+    }
+
+    async function convertWordTextToPdf() {
+      const title = (document.getElementById('word2pdf-title')?.value || 'Document').trim();
+      const body = document.getElementById('word2pdf-body')?.value || '';
+
+      try {
+        const pdf = await PDFLib.PDFDocument.create();
+        pdf.setTitle(title);
+        const fontBold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
+        const fontReg = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+
+        let page = pdf.addPage([595.28, 841.89]);
+        const margin = 54;
+        const maxWidth = 595.28 - margin * 2;
+        let y = 780;
+
+        page.drawText(title, {
+          x: margin,
+          y,
+          size: 22,
+          font: fontBold,
+          color: PDFLib.rgb(0.08, 0.08, 0.09),
+        });
+        y -= 36;
+
+        const rawLines = body.split(/\r?\n/);
+        for (const rawLine of rawLines) {
+          if (!rawLine.trim()) {
+            y -= 14;
+            if (y < 64) {
+              page = pdf.addPage([595.28, 841.89]);
+              y = 780;
+            }
+            continue;
+          }
+
+          const words = rawLine.split(/\s+/);
+          let current = '';
+          for (const w of words) {
+            const candidate = current ? `${current} ${w}` : w;
+            if (fontReg.widthOfTextAtSize(candidate, 11.5) > maxWidth && current) {
+              page.drawText(current, {
+                x: margin,
+                y,
+                size: 11.5,
+                font: fontReg,
+                color: PDFLib.rgb(0.12, 0.12, 0.14),
+              });
+              y -= 18;
+              if (y < 64) {
+                page = pdf.addPage([595.28, 841.89]);
+                y = 780;
+              }
+              current = w;
+            } else {
+              current = candidate;
+            }
+          }
+          if (current) {
+            page.drawText(current, {
+              x: margin,
+              y,
+              size: 11.5,
+              font: fontReg,
+              color: PDFLib.rgb(0.12, 0.12, 0.14),
+            });
+            y -= 18;
+            if (y < 64) {
+              page = pdf.addPage([595.28, 841.89]);
+              y = 780;
+            }
+          }
+        }
+
+        const outBytes = await pdf.save();
+        const safeName = `${title.replace(/[^a-zA-Z0-9_-]+/g, '_')}.pdf`;
+        const record = {
+          id: `doc_${Date.now()}`,
+          name: safeName,
+          category: 'created',
+          pageCount: pdf.getPageCount(),
+          size: outBytes.byteLength,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          bytes: outBytes,
+        };
+
+        await dbPutDoc(record);
+        await syncDocsFromIndexedDB();
+        await openDocAndLaunchStudio(record.id, 'read');
+        downloadBytesAsPdf(outBytes, safeName);
+        showSonnerToast(`Converted to ${safeName}`, 'violet');
+      } catch (err) {
+        console.error(err);
+        showSonnerToast('Word to PDF failed', 'coral');
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       CANVAS K: EXTRACT EMBEDDED IMAGES FROM PDF
+       ------------------------------------------------------------------------ */
+    function resolvePdfJsObj(store, name) {
+      return new Promise((resolve) => {
+        if (store.has(name)) {
+          resolve(store.get(name));
+          return;
+        }
+        try {
+          store.get(name, (obj) => resolve(obj));
+        } catch {
+          resolve(null);
+        }
+        setTimeout(() => resolve(null), 600);
+      });
+    }
+
+    function pdfImageObjToDataUrl(imgObj) {
+      if (!imgObj || !imgObj.width || !imgObj.height) return null;
+      const w = imgObj.width;
+      const h = imgObj.height;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      if (imgObj.bitmap) {
+        ctx.drawImage(imgObj.bitmap, 0, 0);
+        return canvas.toDataURL('image/png');
+      }
+
+      if (imgObj.data) {
+        const imageData = ctx.createImageData(w, h);
+        const src = imgObj.data;
+        const dst = imageData.data;
+
+        if (src.length === w * h * 4) {
+          dst.set(src);
+        } else if (src.length === w * h * 3) {
+          for (let s = 0, d = 0; s < src.length; s += 3, d += 4) {
+            dst[d] = src[s];
+            dst[d + 1] = src[s + 1];
+            dst[d + 2] = src[s + 2];
+            dst[d + 3] = 255;
+          }
+        } else if (src.length === w * h) {
+          for (let s = 0, d = 0; s < src.length; s++, d += 4) {
+            const v = src[s];
+            dst[d] = v;
+            dst[d + 1] = v;
+            dst[d + 2] = v;
+            dst[d + 3] = 255;
+          }
+        } else {
+          return null;
+        }
+        ctx.putImageData(imageData, 0, 0);
+        return canvas.toDataURL('image/png');
+      }
+      return null;
+    }
+
+    async function scanEmbeddedImagesInPdf() {
+      const container = document.getElementById('studio-extracted-images-container');
+      const { pdfJsDoc, name } = APP.studio;
+      if (!pdfJsDoc) {
+        container.innerHTML = `<p class="text-xs font-bold text-[#585A62] text-center py-6">Open a PDF first</p>`;
+        return;
+      }
+
+      container.innerHTML = `<p class="text-xs font-bold text-[#585A62] text-center py-6">Scanning PDF for embedded images...</p>`;
+      const extracted = [];
+      const seenKeys = new Set();
+
+      for (let pageNum = 1; pageNum <= pdfJsDoc.numPages; pageNum++) {
+        const page = await pdfJsDoc.getPage(pageNum);
+        const opList = await page.getOperatorList();
+        const OPS = pdfjsLib.OPS;
+
+        for (let idx = 0; idx < opList.fnArray.length; idx++) {
+          const fn = opList.fnArray[idx];
+          const args = opList.argsArray[idx];
+
+          if (
+            fn === OPS.paintImageXObject ||
+            fn === OPS.paintJpegXObject ||
+            fn === OPS.paintImageMaskXObject
+          ) {
+            const objId = args[0];
+            const uniqueKey = `${pageNum}_${objId}`;
+            if (seenKeys.has(uniqueKey)) continue;
+            seenKeys.add(uniqueKey);
+
+            let imgObj = await resolvePdfJsObj(page.objs, objId);
+            if (!imgObj) imgObj = await resolvePdfJsObj(page.commonObjs, objId);
+
+            const dataUrl = pdfImageObjToDataUrl(imgObj);
+            if (dataUrl) {
+              extracted.push({
+                pageNum,
+                width: imgObj.width,
+                height: imgObj.height,
+                dataUrl,
+                filename: `${name.replace(/\.pdf$/i, '')}_p${pageNum}_img${extracted.length + 1}.png`,
+              });
+            }
+          } else if (fn === OPS.paintInlineImageXObject) {
+            const dataUrl = pdfImageObjToDataUrl(args[0]);
+            if (dataUrl) {
+              extracted.push({
+                pageNum,
+                width: args[0].width,
+                height: args[0].height,
+                dataUrl,
+                filename: `${name.replace(/\.pdf$/i, '')}_p${pageNum}_inline${extracted.length + 1}.png`,
+              });
+            }
+          }
+        }
+      }
+
+      if (extracted.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-6 space-y-3">
+            <p class="text-xs font-bold text-[#585A62]">No embedded bitmap images found in this PDF</p>
+            <button onclick="launchStudioMode('pdf2img')"
+                    class="tactile-press min-h-[42px] px-4 rounded-full bg-[#141416] text-white text-xs font-bold">
+              Export Full Pages as Images ↗
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-mono tabular-nums text-xs font-extrabold text-[#141416]">
+            ${extracted.length} Embedded Image${extracted.length > 1 ? 's' : ''} Found
+          </span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          ${extracted.map((item) => `
+            <div class="rounded-[20px] p-2.5 bg-white border border-[#141416]/10 flex flex-col gap-2">
+              <div class="aspect-square rounded-[12px] bg-[#F4F1EA] overflow-hidden flex items-center justify-center p-1">
+                <img src="${item.dataUrl}" alt="${escapeHtml(item.filename)}" class="max-w-full max-h-full object-contain" />
+              </div>
+              <div class="flex items-center justify-between font-mono tabular-nums text-[10px] font-bold text-[#585A62] px-1">
+                <span>Page ${item.pageNum}</span>
+                <span>${item.width}×${item.height}</span>
+              </div>
+              <a href="${item.dataUrl}"
+                 download="${escapeHtml(item.filename)}"
+                 onclick="showSonnerToast('Downloaded ${escapeHtml(item.filename)}', 'sage')"
+                 class="tactile-press min-h-[38px] rounded-[12px] bg-[#141416] text-white text-xs font-bold flex items-center justify-center">
+                Download PNG ↓
+              </a>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* ------------------------------------------------------------------------
+       CANVAS L: CREATE PDF + SAMPLE GENERATOR (WITH REAL EMBEDDED IMAGE)
+       ------------------------------------------------------------------------ */
+    async function buildCustomCreatedPdf() {
+      const rawName = (document.getElementById('create-pdf-filename')?.value || 'Custom_Doc.pdf').trim();
+      const fileName = rawName.toLowerCase().endsWith('.pdf') ? rawName : `${rawName}.pdf`;
+      const heading = document.getElementById('create-pdf-heading')?.value || 'Document';
+      const body = document.getElementById('create-pdf-body')?.value || '';
+      const accentKey = document.getElementById('create-pdf-accent')?.value || 'coral';
+
+      const accents = {
+        coral: PDFLib.rgb(1.0, 0.42, 0.34),
+        violet: PDFLib.rgb(0.42, 0.36, 0.91),
+        gold: PDFLib.rgb(1.0, 0.75, 0.24),
+        cyan: PDFLib.rgb(0.22, 0.74, 0.97),
+      };
+
+      try {
+        const pdf = await PDFLib.PDFDocument.create();
+        pdf.setTitle(heading);
+        const fontBold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
+        const fontReg = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+
+        const page = pdf.addPage([595.28, 841.89]);
+        page.drawRectangle({ x: 40, y: 660, width: 515.28, height: 140, color: accents[accentKey] || accents.coral });
+        page.drawText(heading, {
+          x: 64,
+          y: 715,
+          size: 24,
+          font: fontBold,
+          color: accentKey === 'gold' ? PDFLib.rgb(0.08, 0.08, 0.09) : PDFLib.rgb(1, 1, 1),
+        });
+
+        let y = 610;
+        for (const line of body.split(/\r?\n/)) {
+          const words = line.split(/\s+/);
+          let cur = '';
+          for (const w of words) {
+            const next = cur ? `${cur} ${w}` : w;
+            if (fontReg.widthOfTextAtSize(next, 12) > 490 && cur) {
+              page.drawText(cur, { x: 52, y, size: 12, font: fontReg, color: PDFLib.rgb(0.1, 0.1, 0.12) });
+              y -= 20;
+              cur = w;
+            } else {
+              cur = next;
+            }
+          }
+          if (cur) {
+            page.drawText(cur, { x: 52, y, size: 12, font: fontReg, color: PDFLib.rgb(0.1, 0.1, 0.12) });
+            y -= 22;
+          }
+        }
+
+        const outBytes = await pdf.save();
+        const record = {
+          id: `doc_${Date.now()}`,
+          name: fileName,
+          category: 'created',
+          pageCount: 1,
+          size: outBytes.byteLength,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          bytes: outBytes,
+        };
+
+        await dbPutDoc(record);
+        await syncDocsFromIndexedDB();
+        await openDocAndLaunchStudio(record.id, 'read');
+        downloadBytesAsPdf(outBytes, fileName);
+        showSonnerToast(`Created ${fileName}`, 'sage');
+      } catch (err) {
+        console.error(err);
+        showSonnerToast('Create failed', 'coral');
+      }
+    }
+
+    async function buildSamplePdfBytes(index = 1) {
+      const { PDFDocument, StandardFonts, rgb } = PDFLib;
+      const pdf = await PDFDocument.create();
+      const fontBold = await pdf.embedFont(StandardFonts.HelveticaBold);
+      const fontReg = await pdf.embedFont(StandardFonts.Helvetica);
+      const fontMono = await pdf.embedFont(StandardFonts.CourierBold);
+
+      const fileName = index === 1 ? 'Studio_Lookbook_2026.pdf' : `Liquid_Glass_Spec_0${index}.pdf`;
+      pdf.setTitle(fileName.replace('.pdf', ''));
+
+      // Generate a real embedded artwork image so Extract Images works out of the box
+      const artCanvas = document.createElement('canvas');
+      artCanvas.width = 480;
+      artCanvas.height = 260;
+      const actx = artCanvas.getContext('2d');
+      const agrad = actx.createLinearGradient(0, 0, 480, 260);
+      agrad.addColorStop(0, '#FF6B57');
+      agrad.addColorStop(0.5, '#FFBE3D');
+      agrad.addColorStop(1, '#6C5CE7');
+      actx.fillStyle = agrad;
+      actx.fillRect(0, 0, 480, 260);
+      actx.fillStyle = 'rgba(255,255,255,0.28)';
+      actx.beginPath();
+      actx.arc(360, 130, 82, 0, Math.PI * 2);
+      actx.fill();
+      actx.fillStyle = '#FFFFFF';
+      actx.font = 'bold 26px sans-serif';
+      actx.fillText('Liquid Glass Emblem', 32, 218);
+      const embeddedArt = await pdf.embedPng(await (await fetch(artCanvas.toDataURL('image/png'))).arrayBuffer());
+
+      const pagesSpec = [
+        {
+          tag: '01 / LIQUID GLASS WORKSPACE',
+          title: 'PDF Studio Canvas',
+          sub: 'Edit, Sort, Compress, Watermark & Extract in one unified Studio',
+          accent: rgb(1.0, 0.42, 0.34),
+          darkText: false,
+          includeArt: true,
+        },
+        {
+          tag: '02 / DRAG & DROP PAGE SORTER',
+          title: 'Instant Page Reordering',
+          sub: 'Drag page 50 to position 2 and every page shifts cleanly',
+          accent: rgb(0.42, 0.36, 0.91),
+          darkText: false,
+          includeArt: false,
+        },
+        {
+          tag: '03 / MEDIA & ASSET EXTRACTION',
+          title: 'Extract Embedded Images',
+          sub: 'Scan any PDF to download original embedded artwork files',
+          accent: rgb(1.0, 0.75, 0.24),
+          darkText: true,
+          includeArt: false,
+        },
+      ];
+
+      pagesSpec.forEach((p, idx) => {
+        const page = pdf.addPage([612, 792]);
+        const { width, height } = page.getSize();
+        page.drawRectangle({ x: 0, y: 0, width, height, color: rgb(0.96, 0.95, 0.92) });
+        page.drawRectangle({ x: 40, y: height - 240, width: width - 80, height: 198, color: p.accent });
+        const fg = p.darkText ? rgb(0.08, 0.08, 0.09) : rgb(1, 1, 1);
+
+        page.drawText(p.tag, { x: 64, y: height - 80, size: 10, font: fontMono, color: fg });
+        page.drawText(p.title, { x: 64, y: height - 128, size: 28, font: fontBold, color: fg });
+        page.drawText(p.sub, { x: 64, y: height - 160, size: 12, font: fontReg, color: fg });
+
+        if (p.includeArt) {
+          page.drawImage(embeddedArt, { x: 66, y: 240, width: 480, height: 260 });
+        } else {
+          page.drawRectangle({ x: 40, y: 140, width: width - 80, height: 360, color: rgb(1, 1, 1) });
+          page.drawText(`Page 0${idx + 1} • Ready for Studio Editing, Compression & Watermarking`, {
+            x: 64,
+            y: 340,
+            size: 13,
+            font: fontReg,
+            color: rgb(0.12, 0.12, 0.14),
+          });
+        }
+
+        page.drawText(`0${idx + 1} / 0${pagesSpec.length}`, {
+          x: width - 92,
+          y: 64,
+          size: 10,
+          font: fontMono,
+          color: rgb(0.08, 0.08, 0.09),
+        });
+      });
+
+      return { bytes: await pdf.save(), fileName };
+    }
+
+    async function handleGenerateSamplePdf(navigateToStudio = false) {
+      const nextNum = APP.docs.length + 1;
+      const { bytes, fileName } = await buildSamplePdfBytes(nextNum);
+      const doc = {
+        id: `doc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: fileName,
+        category: 'created',
+        pageCount: 3,
+        size: bytes.byteLength,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        bytes,
+      };
+      await dbPutDoc(doc);
+      await syncDocsFromIndexedDB();
+      await loadDocumentIntoStudio(doc.id);
+      if (navigateToStudio) await launchStudioMode('read');
+    }
+
+    /* ========================================================================
+       8. RENAME & DELETE MODALS + FILE IMPORTERS
+       ======================================================================== */
+    function closeToolModal() {
+      const backdrop = document.getElementById('tool-modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function openRenameDocModal(docId) {
+      const doc = APP.docs.find((d) => d.id === docId);
+      if (!doc) return;
+
+      const backdrop = document.getElementById('tool-modal-backdrop');
+      document.getElementById('tool-modal-banner').className =
+        'rounded-[20px] p-4 flex items-center justify-between gap-3 glass-obsidian text-white';
+      document.getElementById('tool-modal-badge').className =
+        'inline-block px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase tracking-wider mb-1 bg-[#F4F1EA] text-[#141416]';
+      document.getElementById('tool-modal-badge').textContent = 'Library';
+      document.getElementById('tool-modal-heading').textContent = 'Rename PDF';
+
+      document.getElementById('tool-modal-content').innerHTML = `
+        <input type="text" id="rename-doc-input" value="${escapeHtml(doc.name)}"
+               class="w-full min-h-[46px] bg-white border border-[#141416]/15 rounded-[16px] px-4 text-sm font-bold text-[#141416]" />
+        <div class="flex justify-end gap-2">
+          <button onclick="closeToolModal()" class="tactile-press min-h-[42px] px-4 rounded-full bg-white text-[#141416] text-xs font-bold">Cancel</button>
+          <button id="rename-save-btn" class="tactile-press min-h-[42px] px-5 rounded-full bg-[#141416] text-white text-xs font-bold">Save</button>
+        </div>
+      `;
+
+      const inputEl = document.getElementById('rename-doc-input');
+      const save = async () => {
+        let val = inputEl.value.trim();
+        if (!val) return;
+        if (!val.toLowerCase().endsWith('.pdf')) val += '.pdf';
+        doc.name = val;
+        doc.updatedAt = Date.now();
+        await dbPutDoc(doc);
+        await syncDocsFromIndexedDB();
+        closeToolModal();
+        showSonnerToast(`Renamed to ${val}`, 'sage');
+      };
+
+      document.getElementById('rename-save-btn').onclick = save;
+      inputEl.onkeydown = (e) => { if (e.key === 'Enter') save(); };
+
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      setTimeout(() => inputEl.focus(), 50);
+    }
+
+    function openDeleteConfirmModal(docId) {
+      const doc = APP.docs.find((d) => d.id === docId);
+      if (!doc) return;
+
+      const backdrop = document.getElementById('tool-modal-backdrop');
+      document.getElementById('tool-modal-banner').className =
+        'rounded-[20px] p-4 flex items-center justify-between gap-3 glass-coral text-white';
+      document.getElementById('tool-modal-badge').className =
+        'inline-block px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase tracking-wider mb-1 bg-black/25 text-white';
+      document.getElementById('tool-modal-badge').textContent = 'Library';
+      document.getElementById('tool-modal-heading').textContent = 'Delete PDF';
+
+      document.getElementById('tool-modal-content').innerHTML = `
+        <p class="text-sm font-bold text-[#141416] truncate">${escapeHtml(doc.name)}</p>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeToolModal()" class="tactile-press min-h-[42px] px-4 rounded-full bg-white text-[#141416] text-xs font-bold">Cancel</button>
+          <button id="delete-confirm-btn" class="tactile-press min-h-[42px] px-5 rounded-full bg-[#EB4D4B] text-white text-xs font-bold">Delete</button>
+        </div>
+      `;
+
+      document.getElementById('delete-confirm-btn').onclick = async () => {
+        await dbRemoveDoc(doc.id);
+        await syncDocsFromIndexedDB();
+        if (APP.studio.docId === doc.id && APP.docs.length > 0) {
+          await loadDocumentIntoStudio(APP.docs[0].id);
+        }
+        closeToolModal();
+        showSonnerToast('Deleted PDF', 'coral');
+      };
+
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    async function syncDocsFromIndexedDB() {
+      APP.docs = await dbFetchAllDocs();
+      renderHomeView();
+      renderLibraryView();
+    }
+
+    async function importPdfFiles(fileList, autoOpenFirst = true) {
+      let importedCount = 0;
+      let lastId = null;
+
+      for (const file of fileList) {
+        if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) continue;
+        try {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          const pdf = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+          const record = {
+            id: `doc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            name: file.name,
+            category: 'imported',
+            pageCount: pdf.getPageCount(),
+            size: bytes.byteLength,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            bytes,
+          };
+          await dbPutDoc(record);
+          lastId = record.id;
+          importedCount++;
+        } catch {
+          showSonnerToast(`Skipped invalid PDF: ${file.name}`, 'coral');
+        }
+      }
+
+      if (importedCount > 0) {
+        await syncDocsFromIndexedDB();
+        showSonnerToast(`Imported ${importedCount} PDF${importedCount > 1 ? 's' : ''}`, 'sage');
+        if (autoOpenFirst && lastId) {
+          await openDocAndLaunchStudio(lastId, 'read');
+        }
+      }
+      return lastId;
+    }
+
+    async function ingestImageFiles(fileList) {
+      for (const file of fileList) {
+        if (!file.type.startsWith('image/')) continue;
+        const dataUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(file);
+        });
+        const img = await new Promise((resolve) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.src = dataUrl;
+        });
+
+        const isJpg = file.type === 'image/jpeg' || file.type === 'image/jpg';
+        let bytes;
+        let type;
+        if (isJpg || file.type === 'image/png') {
+          bytes = new Uint8Array(await file.arrayBuffer());
+          type = isJpg ? 'JPG' : 'PNG';
+        } else {
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth;
+          c.height = img.naturalHeight;
+          c.getContext('2d').drawImage(img, 0, 0);
+          const pngUrl = c.toDataURL('image/png');
+          bytes = new Uint8Array(await (await fetch(pngUrl)).arrayBuffer());
+          type = 'PNG';
+        }
+
+        APP.imagesQueue.push({
+          id: `img_${Date.now()}_${Math.random()}`,
+          name: file.name,
+          type,
+          dataUrl,
+          bytes,
+        });
+      }
+      renderStudioImgToPdfWorkspace();
+    }
+
+    document.getElementById('input-import-pdf').addEventListener('change', async (e) => {
+      if (e.target.files.length > 0) await importPdfFiles(e.target.files, true);
+      e.target.value = '';
+    });
+
+    document.getElementById('input-merge-upload').addEventListener('change', async (e) => {
+      if (e.target.files.length > 0) {
+        for (const f of e.target.files) {
+          const id = await importPdfFiles([f], false);
+          if (id && !APP.mergeIds.includes(id)) APP.mergeIds.push(id);
+        }
+        renderStudioMergeWorkspace();
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('input-images-upload').addEventListener('change', async (e) => {
+      if (e.target.files.length > 0) await ingestImageFiles(e.target.files);
+      e.target.value = '';
+    });
+
+    document.getElementById('input-word-upload').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('word2pdf-title').value = file.name.replace(/\.(docx|txt|md)$/i, '');
+      if (file.name.toLowerCase().endsWith('.docx')) {
+        const text = await extractTextFromDocxFile(file);
+        document.getElementById('word2pdf-body').value = text || 'Could not read document text.';
+      } else {
+        document.getElementById('word2pdf-body').value = await file.text();
+      }
+      showSonnerToast(`Loaded ${file.name}`, 'violet');
+      e.target.value = '';
+    });
+
+    // Global Window Drag & Drop
+    let dragDepth = 0;
+    const dropOverlay = document.getElementById('global-drop-overlay');
+
+    window.addEventListener('dragenter', (e) => {
+      if (e.dataTransfer?.types?.includes('Files')) {
+        e.preventDefault();
+        dragDepth++;
+        dropOverlay.classList.remove('hidden');
+        dropOverlay.classList.add('flex');
+      }
+    });
+
+    window.addEventListener('dragover', (e) => {
+      if (e.dataTransfer?.types?.includes('Files')) e.preventDefault();
+    });
+
+    window.addEventListener('dragleave', (e) => {
+      if (e.dataTransfer?.types?.includes('Files')) {
+        e.preventDefault();
+        dragDepth--;
+        if (dragDepth <= 0) {
+          dragDepth = 0;
+          dropOverlay.classList.add('hidden');
+          dropOverlay.classList.remove('flex');
+        }
+      }
+    });
+
+    window.addEventListener('drop', async (e) => {
+      if (!e.dataTransfer?.files?.length) return;
+      e.preventDefault();
+      dragDepth = 0;
+      dropOverlay.classList.add('hidden');
+      dropOverlay.classList.remove('flex');
+
+      const dropped = Array.from(e.dataTransfer.files);
+      const pdfs = dropped.filter((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+      const imgs = dropped.filter((f) => f.type.startsWith('image/'));
+      const docs = dropped.filter((f) => /\.(docx|txt|md)$/i.test(f.name));
+
+      if (pdfs.length > 0) {
+        await importPdfFiles(pdfs, true);
+      } else if (imgs.length > 0) {
+        await launchStudioMode('img2pdf');
+        await ingestImageFiles(imgs);
+      } else if (docs.length > 0) {
+        await launchStudioMode('word2pdf');
+        const f = docs[0];
+        document.getElementById('word2pdf-title').value = f.name.replace(/\.(docx|txt|md)$/i, '');
+        document.getElementById('word2pdf-body').value = f.name.toLowerCase().endsWith('.docx')
+          ? await extractTextFromDocxFile(f)
+          : await f.text();
+      }
+    });
+
+    /* ========================================================================
+       9. INITIALIZATION
+       ======================================================================== */
+    window.addEventListener('DOMContentLoaded', async () => {
+      setupActionSheetGestures();
+      setupStudioAnnotationCanvas();
+      positionNavGlidingCapsule();
+      window.addEventListener('resize', positionNavGlidingCapsule);
+
+      try {
+        await syncDocsFromIndexedDB();
+        if (APP.docs.length === 0) {
+          await handleGenerateSamplePdf(false);
+        } else {
+          await loadDocumentIntoStudio(APP.docs[0].id);
+        }
+      } catch (err) {
+        console.error('Init error:', err);
+      }
+    });
+  </script>
+
+</body></html>

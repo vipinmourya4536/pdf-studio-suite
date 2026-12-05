@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Variant: Alabaster Jewel</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            void: '#EAE6DD',
+            panel: '#F4F1EA',
+            tile: '#FFFFFF',
+            stroke: '#E2DDD2',
+            snow: '#141416',
+            ash: '#4A4B53',
+            violet: '#3F2ABE',
+            coral: '#B4281F',
+            marigold: '#FFBE3D',
+            cyan: '#004C75',
+            sage: '#72B056',
+          },
+          fontFamily: {
+            sans: ['"Manrope"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-void text-snow font-sans antialiased">
+
+  <div class="min-h-[884px] flex flex-col justify-end items-center px-3 pt-6 pb-8" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Warm Alabaster + Jewel Launcher Sheet -->
+    <aside role="dialog" aria-modal="true" aria-label="Studio Launcher" class="w-full max-w-md rounded-3xl bg-panel border border-tile p-5 flex flex-col gap-5 shadow-2xl">
+
+      <!-- Handle & Header -->
+      <div class="flex flex-col gap-3">
+        <div class="flex justify-center" aria-hidden="true">
+          <div class="w-9 h-1 rounded-full bg-stroke"></div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <h1 class="text-lg font-bold tracking-tight text-snow">Actions</h1>
+          <button type="button" aria-label="Close" class="w-9 h-9 rounded-full bg-tile border border-stroke text-ash hover:text-snow flex items-center justify-center">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Single Prominent Import Pill -->
+      <button type="button" class="w-full py-3 px-4 rounded-2xl bg-coral text-tile font-bold text-sm flex items-center justify-center gap-2 shadow-md">
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">upload_file</span>
+        <span>Import PDF</span>
+      </button>
+
+      <!-- Clean 3x4 Squircle Icon Grid -->
+      <div class="grid grid-cols-3 gap-3">
+
+        <button type="button" class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-tile/60">
+          <span class="w-14 h-14 rounded-2xl bg-marigold flex items-center justify-center text-snow shadow-sm">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">note_add</span>
+          </span>
+          <span class="text-xs font-semibold text-ash">Create</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-tile/60">
+          <span class="relative w-14 h-14 rounded-2xl bg-violet flex items-center justify-center text-tile shadow-sm">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">edit_document</span>
+            <span class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-snow text-tile text-[9px] font-extrabold tracking-wider uppercase shadow-sm">Beta</span>
+          </span>
+          <span class="text-xs font-semibold text-ash">Edit</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-tile/60">
+          <span class="w-14 h-14 rounded-2xl bg-snow flex items-center justify-center text-tile shadow-sm">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">menu_book</span>
+          </span>
+          <span class="text-xs font-semibold text-ash">Read</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-tile/60">
+          <span class="w-14 h-14 rounded-2xl bg-violet flex items-center justify-center text-tile shadow-sm">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">swap_vert</span>
+          </span>
+          <span class="text-xs font-semibold text-snow">Reorder</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-tile/60">
+          <span class="w-14 h-14 rounded-2xl bg-marigold flex items-center justify-center text-snow shadow-sm">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">call_merge</span>
+          </span>
+          <span class="text-xs font-semibold text-ash">Merge</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-tile/60">
+          <span class="w-14 h-14 rounded-2xl bg-cyan flex items-center justify-center text-tile shadow-sm">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">compress</span>
+          </span>
+          <span class="text-xs font-semibold text-ash">Compress</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-tile/60">
+          <span class="w-14 h-14 rounded-2xl bg-coral flex items-center justify-center text-tile shadow-sm">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">approval</span>
+          </span>
+          <span class="text-xs font-semibold text-ash">Watermark</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-tile/60">
+          <span class="w-14 h-14 rounded-2xl bg-coral flex items-center justify-center text-tile shadow-sm">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">delete_outline</span>
+          </span>
+          <span class="text-xs font-semibold text-ash">Delete</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-tile/60">
+          <span class="w-14 h-14 rounded-2xl bg-cyan flex items-center justify-center text-tile shadow-sm">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">content_cut</span>
+          </span>
+          <span class="text-xs font-semibold text-ash">Extract</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-tile/60">
+          <span class="w-14 h-14 rounded-2xl bg-sage flex items-center justify-center text-snow shadow-sm">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">image</span>
+          </span>
+          <span class="text-xs font-semibold text-ash">To Image</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-tile/60">
+          <span class="w-14 h-14 rounded-2xl bg-marigold flex items-center justify-center text-snow shadow-sm">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">add_photo_alternate</span>
+          </span>
+          <span class="text-xs font-semibold text-ash">To PDF</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-tile/60">
+          <span class="w-14 h-14 rounded-2xl bg-violet flex items-center justify-center text-tile shadow-sm">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">description</span>
+          </span>
+          <span class="text-xs font-semibold text-ash">Word</span>
+        </button>
+
+      </div>
+    </aside>
+
+  </div>
+
+
+
+</body></html>
