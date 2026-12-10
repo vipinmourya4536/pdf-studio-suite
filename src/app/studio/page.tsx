@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ChevronDown,
@@ -11,10 +11,15 @@ import {
   Eye,
   Highlighter,
   Maximize2,
+  Minus,
+  MoveUpRight,
   PanelLeft,
   Pen,
+  PenLine,
   Plus,
+  Printer,
   Search,
+  Square,
   Trash2,
   Undo2,
   X,
@@ -34,7 +39,15 @@ import {
   EncryptedPdfModificationError,
   burnAnnotationsIntoPdf,
 } from '@/lib/pdf/pdflib-ops';
-import type { AnnotationTool, AnnotationsMap, PageAnnotation } from '@/lib/pdf/types';
+import type {
+  AnnotationTool,
+  AnnotationsMap,
+  NormalizedPoint,
+  OutlineItem,
+  PageAnnotation,
+  ReadingTheme,
+  ShapeKind,
+} from '@/lib/pdf/types';
 
 const INK_SWATCHES = [
   { hex: '#141416', label: 'Obsidian Ink' },
@@ -44,6 +57,56 @@ const INK_SWATCHES = [
   { hex: '#38BDF8', label: 'Sky Cyan' },
   { hex: '#72B056', label: 'Sage Green' },
 ];
+
+const THEMES: Array<{ id: ReadingTheme; label: string; dot: string }> = [
+  { id: 'crisp', label: 'Crisp Paper', dot: 'bg-white border border-black/20' },
+  { id: 'sepia', label: 'Warm Sepia', dot: 'bg-[#E8DCC0]' },
+  { id: 'dark', label: 'Dark Invert', dot: 'bg-[#2A2A2E]' },
+];
+
+const SHAPE_TOOLS: Array<{ id: AnnotationTool; shape: ShapeKind; label: string; Icon: typeof Square }> = [
+  { id: 'rect', shape: 'rectangle', label: 'Rectangle', Icon: Square },
+  { id: 'line', shape: 'line', label: 'Line', Icon: Minus },
+  { id: 'arrow', shape: 'arrow', label: 'Arrow', Icon: MoveUpRight },
+  { id: 'redact', shape: 'redaction', label: 'Redaction', Icon: Square },
+];
+
+/** Resolve a PDF.js outline destination to a 1-based page number. */
+async function resolveOutlinePages(
+  pdfDoc: PDFDocumentProxy,
+  outline: Array<Record<string, unknown>>
+): Promise<OutlineItem[]> {
+  const items: OutlineItem[] = [];
+  for (const raw of outline) {
+    const title = typeof raw.title === 'string' ? raw.title : 'Untitled';
+    let pageNumber: number | undefined;
+    try {
+      const dest = raw.dest;
+      if (dest && typeof dest === 'object' && 'num' in (dest as object)) {
+        const idx = await pdfDoc.getPageIndex(dest as never);
+        pageNumber = idx + 1;
+      } else if (typeof dest === 'string') {
+        const page = await pdfDoc.getPage(dest as never);
+        pageNumber = page.pageNumber;
+      } else if (Array.isArray(dest) && dest.length > 0) {
+        const first = dest[0];
+        if (first && typeof first === 'object') {
+          const idx = await pdfDoc.getPageIndex(first as never);
+          pageNumber = idx + 1;
+        }
+      }
+    } catch {
+      pageNumber = undefined;
+    }
+    const rawChildren = raw.items;
+    const children =
+      Array.isArray(rawChildren) && rawChildren.length > 0
+        ? await resolveOutlinePages(pdfDoc, rawChildren as Array<Record<string, unknown>>)
+        : undefined;
+    items.push({ title, pageNumber, children });
+  }
+  return items;
+}
 
 export default function StudioReaderPage() {
   const {
@@ -69,12 +132,17 @@ export default function StudioReaderPage() {
   const [zoom, setZoom] = useState(1.0);
   const [fitWidthMode, setFitWidthMode] = useState(true);
 
-  // Sidebar & Search
+  // Sidebar & Search & Outline
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarTab, setSidebarTab] = useState<'pages' | 'search'>('pages');
+  const [sidebarTab, setSidebarTab] = useState<'pages' | 'search' | 'outline'>('pages');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchHits, setSearchHits] = useState<PdfSearchHit[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [outline, setOutline] = useState<OutlineItem[] | null>(null);
+
+  // Reader v2 state
+  const [scrollMode, setScrollMode] = useState<'single' | 'continuous'>('single');
+  const [readingTheme, setReadingTheme] = useState<ReadingTheme>('crisp');
 
   // Annotations
   const [activeTool, setActiveTool] = useState<AnnotationTool>('pan');
@@ -84,13 +152,23 @@ export default function StudioReaderPage() {
   const [textNoteInput, setTextNoteInput] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
+  // Signature pad
+  const [showSignaturePad, setShowSignaturePad] = useState(false);
+  const [signatureMode, setSignatureMode] = useState<'draw' | 'type'>('draw');
+  const [typedSignature, setTypedSignature] = useState('');
+  const [pendingSignaturePoints, setPendingSignaturePoints] = useState<NormalizedPoint[] | null>(
+    null
+  );
+
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const paperCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const annotCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const drawingRef = useRef<{ active: boolean; strokeId: string | null }>({
-    active: false,
-    strokeId: null,
-  });
+  const drawingRef = useRef<{
+    active: boolean;
+    strokeId: string | null;
+    shapeStart: NormalizedPoint | null;
+    lastRender: number;
+  }>({ active: false, strokeId: null, shapeStart: null, lastRender: 0 });
 
   // Load PDF.js document whenever activeDocBytes changes
   useEffect(() => {
@@ -102,6 +180,7 @@ export default function StudioReaderPage() {
     setAnnotations({});
     setSearchHits([]);
     setSearchQuery('');
+    setOutline(null);
 
     if (!activeDoc || !activeDocBytes) {
       return;
@@ -125,6 +204,20 @@ export default function StudioReaderPage() {
           );
           setCurrentPage(initialPage);
           setPageJumpVal(String(initialPage));
+
+          // Load outline/bookmarks (best-effort)
+          try {
+            const rawOutline = await loadedProxy.getOutline();
+            if (rawOutline && rawOutline.length > 0) {
+              const resolved = await resolveOutlinePages(
+                loadedProxy,
+                rawOutline as unknown as Array<Record<string, unknown>>
+              );
+              if (!cancelled) setOutline(resolved);
+            }
+          } catch {
+            // Outline unavailable — drawer stays hidden
+          }
           return;
         } catch (err) {
           if (err instanceof PdfPasswordError) {
@@ -177,15 +270,25 @@ export default function StudioReaderPage() {
 
     const items = annotations[currentPage - 1] ?? [];
     for (const item of items) {
-      if (item.type === 'pen' || item.type === 'highlighter') {
-        if (!item.points.length) continue;
+      if (
+        (item.type === 'pen' || item.type === 'highlighter' || item.type === 'signature') &&
+        'points' in item &&
+        item.points.length
+      ) {
         ctx.save();
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.strokeStyle = item.color;
-        ctx.globalAlpha = item.type === 'highlighter' ? 0.34 : 0.95;
-        ctx.lineWidth =
-          item.type === 'highlighter' ? Math.max(18, w * 0.028) : Math.max(3, w * 0.0045);
+        if (item.type === 'highlighter') {
+          ctx.globalAlpha = 0.34;
+          ctx.lineWidth = Math.max(18, w * 0.028);
+        } else if (item.type === 'signature') {
+          ctx.globalAlpha = 0.98;
+          ctx.lineWidth = Math.max(3.5, (item.strokeWidth ?? 2.6) * (w / 900));
+        } else {
+          ctx.globalAlpha = 0.95;
+          ctx.lineWidth = Math.max(3, w * 0.0045);
+        }
         ctx.beginPath();
         ctx.moveTo(item.points[0].x * w, item.points[0].y * h);
         for (let i = 1; i < item.points.length; i++) {
@@ -202,6 +305,68 @@ export default function StudioReaderPage() {
         const fontSize = Math.max(16, Math.round(w * 0.024));
         ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
         ctx.fillText(item.text, item.x * w, item.y * h);
+        ctx.restore();
+      } else if (item.type === 'shape') {
+        ctx.save();
+        const sx = item.start.x * w;
+        const sy = item.start.y * h;
+        const ex = item.end.x * w;
+        const ey = item.end.y * h;
+        const strokeW = Math.max(2, (item.strokeWidth ?? 2.4) * (w / 900));
+
+        if (item.shape === 'redaction') {
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#0A0A0C';
+          ctx.fillRect(
+            Math.min(sx, ex),
+            Math.min(sy, ey),
+            Math.abs(ex - sx),
+            Math.abs(ey - sy)
+          );
+        } else if (item.shape === 'rectangle') {
+          ctx.globalAlpha = 0.95;
+          ctx.strokeStyle = item.color;
+          ctx.lineWidth = strokeW;
+          ctx.strokeRect(
+            Math.min(sx, ex),
+            Math.min(sy, ey),
+            Math.abs(ex - sx),
+            Math.abs(ey - sy)
+          );
+        } else if (item.shape === 'line') {
+          ctx.globalAlpha = 0.95;
+          ctx.strokeStyle = item.color;
+          ctx.lineWidth = strokeW;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+        } else if (item.shape === 'arrow') {
+          ctx.globalAlpha = 0.95;
+          ctx.strokeStyle = item.color;
+          ctx.fillStyle = item.color;
+          ctx.lineWidth = strokeW;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          const angle = Math.atan2(ey - sy, ex - sx);
+          const headLen = strokeW * 4.5;
+          ctx.beginPath();
+          ctx.moveTo(ex, ey);
+          ctx.lineTo(
+            ex - headLen * Math.cos(angle - Math.PI / 7),
+            ey - headLen * Math.sin(angle - Math.PI / 7)
+          );
+          ctx.lineTo(
+            ex - headLen * Math.cos(angle + Math.PI / 7),
+            ey - headLen * Math.sin(angle + Math.PI / 7)
+          );
+          ctx.closePath();
+          ctx.fill();
+        }
         ctx.restore();
       }
     }
@@ -227,18 +392,20 @@ export default function StudioReaderPage() {
   }, [pdfDoc, currentPage, zoom, fitWidthMode, redrawAnnotations]);
 
   useEffect(() => {
-    renderCurrentPage().catch((err) => console.warn('Page render failed', err));
-  }, [renderCurrentPage]);
+    if (scrollMode === 'single') {
+      renderCurrentPage().catch((err) => console.warn('Page render failed', err));
+    }
+  }, [renderCurrentPage, scrollMode]);
 
   useEffect(() => {
     const onResize = () => {
-      if (fitWidthMode) {
+      if (fitWidthMode && scrollMode === 'single') {
         renderCurrentPage().catch(() => undefined);
       }
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, [fitWidthMode, renderCurrentPage]);
+  }, [fitWidthMode, renderCurrentPage, scrollMode]);
 
   useEffect(() => {
     redrawAnnotations();
@@ -268,7 +435,15 @@ export default function StudioReaderPage() {
     );
   }, []);
 
-  // Desktop keyboard shortcuts
+  const handlePrint = useCallback(() => {
+    document.body.classList.add('printing-reader');
+    window.setTimeout(() => {
+      window.print();
+      window.setTimeout(() => document.body.classList.remove('printing-reader'), 400);
+    }, 60);
+  }, []);
+
+  // Desktop keyboard shortcuts (v2: print added)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -280,6 +455,7 @@ export default function StudioReaderPage() {
 
       if (e.key === 'Escape') {
         if (textModalPos) setTextModalPos(null);
+        else if (showSignaturePad) setShowSignaturePad(false);
         else if (isStudioImmersive) setIsStudioImmersive(false);
         return;
       }
@@ -289,6 +465,12 @@ export default function StudioReaderPage() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         handleUndo();
+        return;
+      }
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        handlePrint();
         return;
       }
 
@@ -309,11 +491,20 @@ export default function StudioReaderPage() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [adjustZoom, handleUndo, isStudioImmersive, setIsStudioImmersive, stepPage, textModalPos]);
+  }, [
+    adjustZoom,
+    handlePrint,
+    handleUndo,
+    isStudioImmersive,
+    setIsStudioImmersive,
+    showSignaturePad,
+    stepPage,
+    textModalPos,
+  ]);
 
   const selectTool = (tool: AnnotationTool) => {
     setActiveTool(tool);
-    if (tool === 'highlighter' && inkColor === '#141416') {
+    if ((tool === 'highlighter' || tool === 'signature') && inkColor === '#141416' && tool === 'highlighter') {
       setInkColor('#FFBE3D');
     }
   };
@@ -334,11 +525,36 @@ export default function StudioReaderPage() {
         if (item.type === 'text') {
           return Math.hypot(item.x - nx, item.y - ny) > 0.06;
         }
+        if (item.type === 'shape') {
+          const cx = (item.start.x + item.end.x) / 2;
+          const cy = (item.start.y + item.end.y) / 2;
+          const rad = Math.max(
+            0.05,
+            Math.hypot(item.end.x - item.start.x, item.end.y - item.start.y) / 2
+          );
+          return Math.hypot(cx - nx, cy - ny) > rad;
+        }
+        if (!('points' in item) || item.points.length === 0) return true;
         return !item.points.some((pt) => Math.hypot(pt.x - nx, pt.y - ny) < 0.035);
       });
       if (filtered.length === list.length) return prev;
       return { ...prev, [pageIdx]: filtered };
     });
+  };
+
+  const shapeForTool = (tool: AnnotationTool): ShapeKind | null => {
+    switch (tool) {
+      case 'rect':
+        return 'rectangle';
+      case 'line':
+        return 'line';
+      case 'arrow':
+        return 'arrow';
+      case 'redact':
+        return 'redaction';
+      default:
+        return null;
+    }
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -353,26 +569,68 @@ export default function StudioReaderPage() {
     }
 
     if (activeTool === 'eraser') {
-      drawingRef.current = { active: true, strokeId: null };
+      drawingRef.current = { active: true, strokeId: null, shapeStart: null, lastRender: 0 };
       eraseAt(pageIdx, pos.x, pos.y);
       return;
     }
 
+    const shape = shapeForTool(activeTool);
+    if (shape) {
+      const shapeId = `sh_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      drawingRef.current = {
+        active: true,
+        strokeId: shapeId,
+        shapeStart: pos,
+        lastRender: 0,
+      };
+      e.currentTarget.setPointerCapture(e.pointerId);
+      const newShape: PageAnnotation = {
+        id: shapeId,
+        type: 'shape',
+        shape,
+        color: shape === 'redaction' ? '#0A0A0C' : inkColor,
+        start: pos,
+        end: pos,
+        strokeWidth: 2.4,
+      };
+      setAnnotations((prev) => ({
+        ...prev,
+        [pageIdx]: [...(prev[pageIdx] ?? []), newShape],
+      }));
+      return;
+    }
+
+    // pen / highlighter / signature strokes (text is handled via modal above,
+    // and shape tools return before this point)
     const strokeId = `s_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    drawingRef.current = { active: true, strokeId };
+    drawingRef.current = { active: true, strokeId, shapeStart: null, lastRender: 0 };
     e.currentTarget.setPointerCapture(e.pointerId);
 
+    const points =
+      activeTool === 'signature' && pendingSignaturePoints ? pendingSignaturePoints : [pos];
+
+    const strokeType =
+      activeTool === 'signature'
+        ? 'signature'
+        : activeTool === 'highlighter'
+          ? 'highlighter'
+          : 'pen';
     const newStroke: PageAnnotation = {
       id: strokeId,
-      type: activeTool,
+      type: strokeType,
       color: inkColor,
-      points: [pos],
+      points,
+      strokeWidth: 2.6,
     };
 
     setAnnotations((prev) => ({
       ...prev,
       [pageIdx]: [...(prev[pageIdx] ?? []), newStroke],
     }));
+    if (activeTool === 'signature') {
+      setPendingSignaturePoints(null);
+      setActiveTool('pan');
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -387,12 +645,27 @@ export default function StudioReaderPage() {
 
     const sid = drawingRef.current.strokeId;
     if (!sid) return;
+    const shapeStart = drawingRef.current.shapeStart;
 
     setAnnotations((prev) => {
       const list = prev[pageIdx] ?? [];
       const idx = list.findIndex((item) => item.id === sid);
       if (idx === -1) return prev;
       const target = list[idx];
+
+      if (shapeStart && target.type === 'shape') {
+        const now = performance.now();
+        if (now - drawingRef.current.lastRender < 16) {
+          // Throttle shape live-resize updates to one per frame
+          return prev;
+        }
+        drawingRef.current.lastRender = now;
+        const updated: PageAnnotation = { ...target, end: pos };
+        const nextList = [...list];
+        nextList[idx] = updated;
+        return { ...prev, [pageIdx]: nextList };
+      }
+
       if (target.type !== 'pen' && target.type !== 'highlighter') return prev;
       const updated: PageAnnotation = {
         ...target,
@@ -405,7 +678,7 @@ export default function StudioReaderPage() {
   };
 
   const handlePointerUp = () => {
-    drawingRef.current = { active: false, strokeId: null };
+    drawingRef.current = { active: false, strokeId: null, shapeStart: null, lastRender: 0 };
   };
 
   const handleCommitTextNote = (e: React.FormEvent) => {
@@ -428,6 +701,45 @@ export default function StudioReaderPage() {
     }
     setTextModalPos(null);
     setTextNoteInput('');
+  };
+
+  const handleCommitSignature = () => {
+    if (signatureMode === 'draw') {
+      if (!pendingSignaturePoints || pendingSignaturePoints.length < 2) {
+        showToast('Draw a signature first', 'gold');
+        return;
+      }
+      setShowSignaturePad(false);
+      setActiveTool('signature');
+      showToast('Tap where you want to place the signature', 'violet');
+      return;
+    }
+
+    // Typed signature: convert text to stroke-like annotation via text item
+    const trimmed = typedSignature.trim();
+    if (!trimmed) {
+      showToast('Type your signature first', 'gold');
+      return;
+    }
+    const pageIdx = currentPage - 1;
+    setAnnotations((prev) => ({
+      ...prev,
+      [pageIdx]: [
+        ...(prev[pageIdx] ?? []),
+        {
+          id: `sig_${Date.now()}`,
+          type: 'text',
+          color: inkColor === '#FFBE3D' ? '#141416' : inkColor,
+          text: trimmed,
+          x: 0.62,
+          y: 0.82,
+          fontSize: 28,
+        } as PageAnnotation,
+      ],
+    }));
+    setShowSignaturePad(false);
+    setTypedSignature('');
+    showToast('Signature placed on page bottom-right', 'sage');
   };
 
   const handleSaveAnnotatedPdf = async () => {
@@ -488,6 +800,18 @@ export default function StudioReaderPage() {
     }
   };
 
+  const flattenOutline = useMemo(() => {
+    const flat: Array<OutlineItem & { depth: number }> = [];
+    const walk = (items: OutlineItem[], depth: number) => {
+      for (const item of items) {
+        flat.push({ ...item, depth });
+        if (item.children) walk(item.children, depth + 1);
+      }
+    };
+    if (outline) walk(outline, 0);
+    return flat;
+  }, [outline]);
+
   if (isReady && !activeDoc) {
     return (
       <div className="pt-6">
@@ -496,11 +820,13 @@ export default function StudioReaderPage() {
     );
   }
 
+  const paperWrapperClass = `reader-paper bg-white shadow-[0_12px_36px_rgba(20,20,22,0.12)] ring-1 ring-black/8 overflow-hidden my-1`;
+
   return (
-    <div className="relative">
+    <div className={`relative reader-theme-${readingTheme}`}>
       {/* Sticky Minimalist Reader Topbar */}
       {!isStudioImmersive && (
-        <header className="sticky top-0 z-20 -mx-3 sm:-mx-6 px-3 sm:px-6 py-2.5 bg-[#F4F1EA]/88 backdrop-blur-xl border-b border-[#141416]/8 flex items-center justify-between gap-2">
+        <header className="app-no-print sticky top-0 z-20 -mx-3 sm:-mx-6 px-3 sm:px-6 py-2.5 bg-[#F4F1EA]/88 backdrop-blur-xl border-b border-[#141416]/8 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <Link
               href="/"
@@ -513,8 +839,8 @@ export default function StudioReaderPage() {
             <button
               type="button"
               onClick={() => setSidebarOpen((v) => !v)}
-              aria-label="Toggle pages and search sidebar"
-              title="Pages & Search"
+              aria-label="Toggle pages, search and outline sidebar"
+              title="Pages · Search · Outline"
               className={`tactile-press w-10 h-10 rounded-full flex items-center justify-center shrink-0 cursor-pointer ${
                 sidebarOpen
                   ? 'bg-[#141416] text-white'
@@ -529,7 +855,7 @@ export default function StudioReaderPage() {
               onClick={() => openDocPicker('Switch Active PDF')}
               className="min-w-0 text-left flex items-center gap-2 cursor-pointer"
             >
-              <h1 className="display-title text-[16px] sm:text-lg font-extrabold text-[#141416] truncate max-w-[140px] sm:max-w-[280px]">
+              <h1 className="display-title text-[16px] sm:text-lg font-extrabold text-[#141416] truncate max-w-[120px] sm:max-w-[280px]">
                 {activeDoc?.name ?? 'Document.pdf'}
               </h1>
             </button>
@@ -562,8 +888,51 @@ export default function StudioReaderPage() {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            {/* Reading Theme Cycler */}
+            <button
+              type="button"
+              onClick={() => {
+                const order: ReadingTheme[] = ['crisp', 'sepia', 'dark'];
+                const next = order[(order.indexOf(readingTheme) + 1) % order.length];
+                setReadingTheme(next);
+              }}
+              title={`Theme: ${THEMES.find((t) => t.id === readingTheme)?.label}`}
+              className="tactile-press w-10 h-10 rounded-full hover:bg-[#141416]/8 flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <span
+                className={`w-4 h-4 rounded-full ${
+                  THEMES.find((t) => t.id === readingTheme)?.dot ?? 'bg-white'
+                }`}
+              />
+            </button>
+
+            {/* Scroll Mode Toggle */}
+            <button
+              type="button"
+              onClick={() => setScrollMode((m) => (m === 'single' ? 'continuous' : 'single'))}
+              title={scrollMode === 'single' ? 'Switch to Continuous Scroll' : 'Switch to Single Page'}
+              className={`tactile-press min-h-[40px] px-3 rounded-full text-[11px] font-extrabold cursor-pointer hidden sm:block ${
+                scrollMode === 'continuous'
+                  ? 'bg-[#141416] text-white'
+                  : 'hover:bg-[#141416]/8 text-[#141416]'
+              }`}
+            >
+              {scrollMode === 'single' ? 'Single' : 'Scroll'}
+            </button>
+
+            {/* Print */}
+            <button
+              type="button"
+              onClick={handlePrint}
+              aria-label="Print document"
+              title="Print (Ctrl+P)"
+              className="tactile-press w-10 h-10 rounded-full hover:bg-[#141416]/8 text-[#141416] flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <Printer className="w-4.5 h-4.5" />
+            </button>
+
             {/* Zoom Controls */}
-            <div className="hidden sm:flex items-center bg-white/85 border border-[#141416]/10 rounded-full px-1 h-9">
+            <div className="hidden md:flex items-center bg-white/85 border border-[#141416]/10 rounded-full px-1 h-9">
               <button
                 type="button"
                 onClick={() => adjustZoom(-0.15)}
@@ -626,26 +995,20 @@ export default function StudioReaderPage() {
       {/* Workspace Body: Collapsible Sidebar + Crisp Paper Canvas */}
       <div className="pt-3 flex gap-4 items-start">
         {sidebarOpen && !isStudioImmersive && pdfDoc && (
-          <aside className="w-64 sm:w-72 shrink-0 glass-alabaster rounded-[24px] p-3 space-y-3 max-h-[75dvh] flex flex-col">
-            <div className="grid grid-cols-2 gap-1 bg-[#141416]/6 p-1 rounded-full">
-              <button
-                type="button"
-                onClick={() => setSidebarTab('pages')}
-                className={`h-8 rounded-full text-xs font-extrabold cursor-pointer ${
-                  sidebarTab === 'pages' ? 'bg-[#141416] text-white' : 'text-[#585A62]'
-                }`}
-              >
-                Pages ({pdfDoc.numPages})
-              </button>
-              <button
-                type="button"
-                onClick={() => setSidebarTab('search')}
-                className={`h-8 rounded-full text-xs font-extrabold cursor-pointer ${
-                  sidebarTab === 'search' ? 'bg-[#141416] text-white' : 'text-[#585A62]'
-                }`}
-              >
-                Search
-              </button>
+          <aside className="app-no-print w-64 sm:w-72 shrink-0 glass-alabaster rounded-[24px] p-3 space-y-3 max-h-[75dvh] flex flex-col">
+            <div className="grid grid-cols-3 gap-1 bg-[#141416]/6 p-1 rounded-full">
+              {(['pages', 'search', 'outline'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setSidebarTab(tab)}
+                  className={`h-8 rounded-full text-xs font-extrabold capitalize cursor-pointer ${
+                    sidebarTab === tab ? 'bg-[#141416] text-white' : 'text-[#585A62]'
+                  }`}
+                >
+                  {tab === 'pages' ? `Pages (${pdfDoc.numPages})` : tab}
+                </button>
+              ))}
             </div>
 
             {sidebarTab === 'pages' ? (
@@ -659,6 +1022,36 @@ export default function StudioReaderPage() {
                     onSelect={() => setCurrentPage(pageNum)}
                   />
                 ))}
+              </div>
+            ) : sidebarTab === 'outline' ? (
+              <div className="overflow-y-auto flex-1 space-y-1 pr-1">
+                {flattenOutline.length === 0 ? (
+                  <p className="text-xs font-semibold text-[#585A62] px-1 py-4">
+                    This PDF has no embedded outline or bookmarks.
+                  </p>
+                ) : (
+                  flattenOutline.map((item, idx) => (
+                    <button
+                      key={`${item.title}_${idx}`}
+                      type="button"
+                      disabled={!item.pageNumber}
+                      onClick={() => item.pageNumber && setCurrentPage(item.pageNumber)}
+                      style={{ paddingLeft: `${Math.min(item.depth, 4) * 12 + 8}px` }}
+                      className={`w-full rounded-[12px] py-2 pr-2 text-left text-xs font-bold truncate transition-colors cursor-pointer disabled:cursor-not-allowed ${
+                        item.pageNumber === currentPage
+                          ? 'bg-[#6C5CE7] text-white'
+                          : 'text-[#141416] hover:bg-[#141416]/6'
+                      }`}
+                    >
+                      {item.pageNumber ? (
+                        <span className="font-mono tabular-nums opacity-70 mr-1.5">
+                          {item.pageNumber}
+                        </span>
+                      ) : null}
+                      {item.title}
+                    </button>
+                  ))
+                )}
               </div>
             ) : (
               <div className="space-y-2.5 overflow-y-auto flex-1">
@@ -712,7 +1105,9 @@ export default function StudioReaderPage() {
         {/* Main Paper Viewport */}
         <div
           ref={viewportRef}
-          className="flex-1 min-w-0 flex flex-col items-center justify-start overflow-auto pb-8"
+          className={`reader-print-region flex-1 min-w-0 flex flex-col items-center justify-start ${
+            scrollMode === 'continuous' ? 'overflow-auto' : 'overflow-auto'
+          } pb-8`}
         >
           {loadError ? (
             <div className="glass-alabaster rounded-[28px] p-8 text-center max-w-md my-8 space-y-3">
@@ -726,10 +1121,16 @@ export default function StudioReaderPage() {
               </button>
             </div>
           ) : !pdfDoc ? (
-            <div className="w-full max-w-[680px] aspect-[612/792] rounded-[16px] bg-white/75 animate-pulse shadow-sm" />
+            <div className="w-full max-w-[680px] aspect-[612/792] rounded-[16px] skeleton-thumb shadow-sm" />
+          ) : scrollMode === 'continuous' && pdfDoc.numPages > 1 ? (
+            <ContinuousScrollPages
+              pdfDoc={pdfDoc}
+              currentPage={currentPage}
+              onVisiblePageChange={setCurrentPage}
+            />
           ) : (
             <>
-              <div className="relative bg-white shadow-[0_12px_36px_rgba(20,20,22,0.12)] ring-1 ring-black/8 overflow-hidden my-1">
+              <div className={`relative ${paperWrapperClass}`}>
                 <canvas ref={paperCanvasRef} className="block" />
                 <canvas
                   ref={annotCanvasRef}
@@ -748,13 +1149,13 @@ export default function StudioReaderPage() {
                             ? 'default'
                             : 'crosshair',
                   }}
-                  className="absolute inset-0 w-full h-full block touch-none"
+                  className="annotate-surface absolute inset-0 w-full h-full block touch-none"
                 />
               </div>
 
               {/* Page Turner Pill */}
               <div
-                className={`mt-3 flex items-center gap-1 p-1 rounded-full bg-[#141416]/84 backdrop-blur-xl text-white shadow-md transition-opacity duration-300 ${
+                className={`app-no-print mt-3 flex items-center gap-1 p-1 rounded-full bg-[#141416]/84 backdrop-blur-xl text-white shadow-md transition-opacity duration-300 ${
                   isStudioImmersive ? 'opacity-40 hover:opacity-100' : 'opacity-100'
                 }`}
               >
@@ -819,7 +1220,7 @@ export default function StudioReaderPage() {
                 autoFocus
                 value={textNoteInput}
                 onChange={(e) => setTextNoteInput(e.target.value)}
-                placeholder="Type note..."
+                placeholder="Type note... Unicode, ₹, and smart quotes are safe"
                 className="w-full min-h-[46px] bg-white border border-[#141416]/15 rounded-[16px] px-4 text-sm font-bold text-[#141416]"
               />
               <div className="flex justify-end gap-2">
@@ -842,14 +1243,112 @@ export default function StudioReaderPage() {
         </div>
       )}
 
+      {/* Signature Pad Modal */}
+      {showSignaturePad && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-6 bg-[#141416]/45 backdrop-blur-md"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowSignaturePad(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Signature pad"
+            className="w-full max-w-lg rounded-[28px] p-2 bg-[#F4F1EA] border border-white shadow-[0_28px_72px_rgba(20,20,22,0.38)]"
+          >
+            <div className="rounded-[20px] p-4 flex items-center justify-between gap-3 glass-obsidian text-white">
+              <div>
+                <span className="inline-block px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase mb-1 bg-[#6C5CE7] text-white">
+                  Signature
+                </span>
+                <h2 className="display-title text-xl font-extrabold leading-none">
+                  Draw or Type Signature
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSignaturePad(false)}
+                className="w-9 h-9 rounded-full bg-white text-[#141416] flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 space-y-4">
+              <div className="grid grid-cols-2 gap-1.5 bg-[#141416]/6 p-1 rounded-[16px]">
+                <button
+                  type="button"
+                  onClick={() => setSignatureMode('draw')}
+                  className={`h-9 rounded-[12px] text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${
+                    signatureMode === 'draw' ? 'bg-[#141416] text-white' : 'text-[#585A62]'
+                  }`}
+                >
+                  <PenLine className="w-3.5 h-3.5" />
+                  Draw
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSignatureMode('type')}
+                  className={`h-9 rounded-[12px] text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer ${
+                    signatureMode === 'type' ? 'bg-[#141416] text-white' : 'text-[#585A62]'
+                  }`}
+                >
+                  <span className="font-serif font-bold text-sm">Aa</span>
+                  Type
+                </button>
+              </div>
+
+              {signatureMode === 'draw' ? (
+                <SignatureDrawPad
+                  color={inkColor === '#FFBE3D' ? '#141416' : inkColor}
+                  onChangePoints={setPendingSignaturePoints}
+                />
+              ) : (
+                <input
+                  type="text"
+                  autoFocus
+                  value={typedSignature}
+                  onChange={(e) => setTypedSignature(e.target.value)}
+                  placeholder="Type your full name..."
+                  className="w-full min-h-[64px] text-2xl italic bg-white border border-[#141416]/15 rounded-[18px] px-4 text-[#141416]"
+                />
+              )}
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPendingSignaturePoints(null);
+                    setTypedSignature('');
+                  }}
+                  className="tactile-press min-h-[42px] px-4 rounded-full bg-white text-[#141416] text-xs font-bold flex items-center gap-1.5"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Clear
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCommitSignature}
+                  className="tactile-press min-h-[42px] px-5 rounded-full bg-[#141416] text-white text-xs font-bold flex items-center gap-1.5"
+                >
+                  <PenLine className="w-3.5 h-3.5" />
+                  {signatureMode === 'draw' ? 'Use Signature' : 'Place Signature'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Morphing Studio Annotation Smoked-Glass Dock */}
       {!isStudioImmersive ? (
         <div
           aria-label="Studio Annotation & Reader Dock"
           style={{ bottom: 'calc(18px + env(safe-area-inset-bottom, 0px))' }}
-          className="fixed left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2.5"
+          className="app-no-print fixed left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2.5"
         >
-          {(activeTool === 'pen' || activeTool === 'highlighter' || activeTool === 'text') && (
+          {needsSwatches(activeTool) && (
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#141416]/90 backdrop-blur-2xl border border-white/16 shadow-lg">
               {INK_SWATCHES.map((sw) => {
                 const selected = inkColor === sw.hex;
@@ -869,84 +1368,76 @@ export default function StudioReaderPage() {
             </div>
           )}
 
-          <div className="flex items-center gap-2.5">
-            <div className="nav-smoked-dock flex items-center gap-1 px-2.5">
-              <button
-                type="button"
-                onClick={() => selectTool('pan')}
+          <div className="flex items-center gap-2.5 max-w-[calc(100vw-24px)]">
+            <div className="nav-smoked-dock flex items-center gap-0.5 px-2 overflow-x-auto no-scrollbar">
+              <DockButton
+                tool="pan"
+                activeTool={activeTool}
+                onSelect={selectTool}
                 title="Read & Scroll"
-                aria-label="Read & Scroll"
-                className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                  activeTool === 'pan'
-                    ? 'bg-white/22 text-white shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.35)]'
-                    : 'text-white/65 hover:text-white'
-                }`}
-              >
-                <Eye className="w-5 h-5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => selectTool('pen')}
+                Icon={Eye}
+              />
+              <DockButton
+                tool="pen"
+                activeTool={activeTool}
+                onSelect={selectTool}
                 title="Pen"
-                aria-label="Pen"
-                className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                  activeTool === 'pen'
-                    ? 'bg-white/22 text-white shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.35)]'
-                    : 'text-white/65 hover:text-white'
-                }`}
-              >
-                <Pen className="w-5 h-5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => selectTool('highlighter')}
+                Icon={Pen}
+              />
+              <DockButton
+                tool="highlighter"
+                activeTool={activeTool}
+                onSelect={selectTool}
                 title="Highlighter"
-                aria-label="Highlighter"
-                className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                  activeTool === 'highlighter'
-                    ? 'bg-white/22 text-white shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.35)]'
-                    : 'text-white/65 hover:text-white'
-                }`}
-              >
-                <Highlighter className="w-5 h-5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => selectTool('text')}
+                Icon={Highlighter}
+              />
+              <DockButton
+                tool="text"
+                activeTool={activeTool}
+                onSelect={selectTool}
                 title="Add Text"
-                aria-label="Add Text"
-                className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                  activeTool === 'text'
-                    ? 'bg-white/22 text-white shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.35)]'
-                    : 'text-white/65 hover:text-white'
-                }`}
-              >
-                <span className="font-serif text-[19px] font-bold leading-none">T</span>
-              </button>
+                iconOverride={<span className="font-serif text-[19px] font-bold leading-none">T</span>}
+              />
 
-              <button
-                type="button"
-                onClick={() => selectTool('eraser')}
+              {/* Shapes submenu row */}
+              {SHAPE_TOOLS.map(({ id, label, Icon }) => (
+                <DockButton
+                  key={id}
+                  tool={id}
+                  activeTool={activeTool}
+                  onSelect={selectTool}
+                  title={label}
+                  Icon={Icon}
+                />
+              ))}
+
+              <DockButton
+                tool="signature"
+                activeTool={activeTool}
+                onSelect={(t) => {
+                  if (t === 'signature') {
+                    setShowSignaturePad(true);
+                  }
+                }}
+                title="Signature"
+                Icon={PenLine}
+              />
+              <DockButton
+                tool="eraser"
+                activeTool={activeTool}
+                onSelect={selectTool}
                 title="Eraser"
-                aria-label="Eraser"
-                className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                  activeTool === 'eraser'
-                    ? 'bg-white/22 text-white shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.35)]'
-                    : 'text-white/65 hover:text-white'
-                }`}
-              >
-                <Eraser className="w-5 h-5" />
-              </button>
+                Icon={Eraser}
+              />
+
+              <div className="w-px h-8 bg-white/16 mx-1 shrink-0" />
 
               <button
                 type="button"
                 onClick={handleUndo}
                 title="Undo Annotation (Ctrl+Z)"
                 aria-label="Undo"
-                className="w-11 h-11 rounded-full flex items-center justify-center text-white/65 hover:text-white cursor-pointer"
+                className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-white/65 hover:text-white cursor-pointer"
               >
                 <Undo2 className="w-5 h-5" />
               </button>
@@ -959,7 +1450,7 @@ export default function StudioReaderPage() {
                   }
                   title="Clear Page Annotations"
                   aria-label="Clear Page Annotations"
-                  className="w-11 h-11 rounded-full flex items-center justify-center text-[#FF6B57] hover:bg-white/10 cursor-pointer"
+                  className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-[#FF6B57] hover:bg-white/10 cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -971,7 +1462,7 @@ export default function StudioReaderPage() {
               onClick={() => setIsStudioImmersive(true)}
               aria-label="Minimize Studio Controls"
               title="Full-Screen Reader"
-              className="detached-plus-orb flex items-center justify-center shrink-0 cursor-pointer"
+              className="detached-plus-orb hidden sm:flex items-center justify-center shrink-0 cursor-pointer"
             >
               <ChevronDown className="w-6 h-6 text-[#141416]" strokeWidth={2.4} />
             </button>
@@ -983,12 +1474,140 @@ export default function StudioReaderPage() {
           onClick={() => setIsStudioImmersive(false)}
           aria-label="Show Studio Tools"
           style={{ bottom: 'calc(20px + env(safe-area-inset-bottom, 0px))' }}
-          className="fixed right-5 z-40 h-12 px-4 rounded-full bg-[#141416]/88 text-white backdrop-blur-2xl border border-white/20 shadow-[0_14px_32px_rgba(20,20,22,0.32)] flex items-center gap-2 text-xs font-extrabold cursor-pointer"
+          className="app-no-print fixed right-5 z-40 h-12 px-4 rounded-full bg-[#141416]/88 text-white backdrop-blur-2xl border border-white/20 shadow-[0_14px_32px_rgba(20,20,22,0.32)] flex items-center gap-2 text-xs font-extrabold cursor-pointer"
         >
           <ChevronUp className="w-4 h-4" />
           <Maximize2 className="w-3.5 h-3.5" />
           <span>Tools</span>
         </button>
+      )}
+    </div>
+  );
+}
+
+function needsSwatches(tool: AnnotationTool): boolean {
+  return (
+    tool === 'pen' ||
+    tool === 'highlighter' ||
+    tool === 'text' ||
+    tool === 'signature' ||
+    tool === 'rect' ||
+    tool === 'line' ||
+    tool === 'arrow'
+  );
+}
+
+function DockButton({
+  tool,
+  activeTool,
+  onSelect,
+  title,
+  Icon,
+  iconOverride,
+}: {
+  tool: AnnotationTool;
+  activeTool: AnnotationTool;
+  onSelect: (tool: AnnotationTool) => void;
+  title: string;
+  Icon?: typeof Eye;
+  iconOverride?: React.ReactNode;
+}) {
+  const isActive = activeTool === tool;
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(tool)}
+      title={title}
+      aria-label={title}
+      className={`w-11 h-11 shrink-0 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+        isActive
+          ? 'bg-white/22 text-white shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.35)]'
+          : 'text-white/65 hover:text-white'
+      }`}
+    >
+      {iconOverride ??
+        (Icon ? <Icon className="w-5 h-5" /> : null)}
+    </button>
+  );
+}
+
+function SignatureDrawPad({
+  color,
+  onChangePoints,
+}: {
+  color: string;
+  onChangePoints: (points: NormalizedPoint[] | null) => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const pointsRef = useRef<NormalizedPoint[]>([]);
+  const drawingActive = useRef(false);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    canvas.width = canvas.clientWidth * 2;
+    canvas.height = 200 * 2;
+  }, []);
+
+  const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width))),
+      y: Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height))),
+    };
+  };
+
+  const redraw = () => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const pts = pointsRef.current;
+    if (pts.length === 0) return;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x * canvas.width, pts[0].y * canvas.height);
+    for (let i = 1; i < pts.length; i++) {
+      ctx.lineTo(pts[i].x * canvas.width, pts[i].y * canvas.height);
+    }
+    if (pts.length === 1) {
+      ctx.lineTo(pts[0].x * canvas.width + 1, pts[0].y * canvas.height + 1);
+    }
+    ctx.stroke();
+  };
+
+  return (
+    <div className="relative rounded-[18px] border-2 border-dashed border-[#141416]/25 bg-white h-[200px]">
+      <canvas
+        ref={canvasRef}
+        className="annotate-surface absolute inset-0 w-full h-full touch-none cursor-crosshair"
+        onPointerDown={(e) => {
+          drawingActive.current = true;
+          pointsRef.current = [getPos(e)];
+          redraw();
+          onChangePoints([...pointsRef.current]);
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          if (!drawingActive.current) return;
+          pointsRef.current.push(getPos(e));
+          redraw();
+          onChangePoints([...pointsRef.current]);
+        }}
+        onPointerUp={() => {
+          drawingActive.current = false;
+        }}
+        onPointerCancel={() => {
+          drawingActive.current = false;
+        }}
+      />
+      {pointsRef.current.length === 0 && (
+        <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-[#141416]/30 pointer-events-none select-none">
+          Sign inside this box with your finger or mouse
+        </span>
       )}
     </div>
   );
@@ -1005,27 +1624,6 @@ function StudioPageThumb({
   isActive: boolean;
   onSelect: () => void;
 }) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      if (!canvasRef.current) return;
-      try {
-        await renderPdfPageToCanvas(pdfDoc, pageNumber, canvasRef.current, {
-          scale: 0.28,
-          whiteBackground: true,
-        });
-      } catch {
-        // Ignore cancelled renders
-      }
-    })();
-    return () => {
-      active = false;
-      void active;
-    };
-  }, [pdfDoc, pageNumber]);
-
   return (
     <button
       type="button"
@@ -1036,12 +1634,189 @@ function StudioPageThumb({
           : 'bg-white text-[#141416] border-[#141416]/10 hover:border-[#6C5CE7]/50'
       }`}
     >
-      <div className="w-10 h-14 rounded-[8px] overflow-hidden bg-white border border-black/10 flex items-center justify-center shrink-0">
-        <canvas ref={canvasRef} className="max-w-full max-h-full object-contain block" />
+      <div className="w-10 h-14 rounded-[8px] overflow-hidden bg-white border border-black/10 flex items-center justify-center shrink-0 relative">
+        <PdfPageThumbLazyBody pdfDoc={pdfDoc} pageNumber={pageNumber} />
       </div>
       <div className="font-mono tabular-nums text-xs font-extrabold">
         Page {pageNumber}
       </div>
     </button>
   );
+}
+
+function PdfPageThumbLazyBody({
+  pdfDoc,
+  pageNumber,
+}: {
+  pdfDoc: PDFDocumentProxy;
+  pageNumber: number;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const [isRendered, setIsRendered] = useState(false);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setIsVisible(true);
+            observer.disconnect();
+          }
+        }
+      },
+      { rootMargin: '300px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!isVisible || isRendered) return;
+    let active = true;
+    (async () => {
+      if (!canvasRef.current || !active) return;
+      try {
+        await renderPdfPageToCanvas(pdfDoc, pageNumber, canvasRef.current, {
+          scale: 0.28,
+          whiteBackground: true,
+        });
+        if (active) setIsRendered(true);
+      } catch {
+        // Ignore cancelled renders
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [isVisible, isRendered, pdfDoc, pageNumber]);
+
+  return (
+    <div ref={wrapRef} className="w-full h-full relative">
+      {!isRendered && <div className="skeleton-thumb absolute inset-0" aria-hidden="true" />}
+      <canvas
+        ref={canvasRef}
+        className={`max-w-full max-h-full object-contain block ${isRendered ? '' : 'opacity-0'}`}
+      />
+    </div>
+  );
+}
+
+function ContinuousScrollPages({
+  pdfDoc,
+  currentPage,
+  onVisiblePageChange,
+}: {
+  pdfDoc: PDFDocumentProxy;
+  currentPage: number;
+  onVisiblePageChange: (page: number) => void;
+}) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const pageRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  const [visiblePages, setVisiblePages] = useState<Set<number>>(new Set([1]));
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const pageNum = parseInt(
+            (entry.target as HTMLElement).dataset.page ?? '0',
+            10
+          );
+          if (!pageNum) continue;
+          if (entry.isIntersecting) {
+            setVisiblePages((prev) => new Set(prev).add(pageNum));
+            if (entry.intersectionRatio > 0.35) {
+              onVisiblePageChange(pageNum);
+            }
+          }
+        }
+      },
+      { root: container, threshold: [0, 0.35, 0.7] }
+    );
+
+    for (const [, el] of pageRefs.current) {
+      observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, [onVisiblePageChange, pdfDoc]);
+
+  useEffect(() => {
+    // Scroll the current page into view when it changes from the sidebar/turner
+    const el = pageRefs.current.get(currentPage);
+    if (el) {
+      el.scrollIntoView({ block: 'nearest' });
+    }
+  }, [currentPage]);
+
+  return (
+    <div
+      ref={containerRef}
+      className="w-full flex flex-col items-center gap-5"
+      style={{ scrollBehavior: 'smooth' }}
+    >
+      {Array.from({ length: pdfDoc.numPages }, (_, i) => i + 1).map((pageNum) => (
+        <div
+          key={pageNum}
+          data-page={pageNum}
+          ref={(el) => {
+            if (el) pageRefs.current.set(pageNum, el);
+            else pageRefs.current.delete(pageNum);
+          }}
+          className="relative reader-paper bg-white shadow-[0_12px_36px_rgba(20,20,22,0.12)] ring-1 ring-black/8 overflow-hidden max-w-full"
+        >
+          {visiblePages.has(pageNum) || pageNum <= 2 ? (
+            <ContinuousPageCanvas pdfDoc={pdfDoc} pageNumber={pageNum} />
+          ) : (
+            <div className="w-full max-w-[680px] aspect-[612/792] skeleton-thumb" />
+          )}
+          <span className="app-no-print absolute bottom-2 right-3 font-mono tabular-nums text-[10px] font-bold text-[#141416]/50 select-none">
+            {pageNum} / {pdfDoc.numPages}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ContinuousPageCanvas({
+  pdfDoc,
+  pageNumber,
+}: {
+  pdfDoc: PDFDocumentProxy;
+  pageNumber: number;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      if (!canvasRef.current || !active) return;
+      try {
+        const containerWidth =
+          canvasRef.current.parentElement?.clientWidth ?? 680;
+        await renderPdfPageToCanvas(pdfDoc, pageNumber, canvasRef.current, {
+          scale: 1.0,
+          maxWidth: Math.min(880, Math.max(280, containerWidth)),
+          whiteBackground: true,
+        });
+      } catch {
+        // Ignore cancelled renders
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [pdfDoc, pageNumber]);
+
+  return <canvas ref={canvasRef} className="block max-w-full" />;
 }

@@ -243,7 +243,7 @@ export default function HomePage() {
             onClick={openActionSheet}
             className="text-[11px] font-bold text-[#585A62] hover:text-[#141416] cursor-pointer"
           >
-            View All 13 Tools →
+            View All 14 Tools →
           </button>
         </div>
 
@@ -285,6 +285,21 @@ export default function HomePage() {
       {/* Secondary Utility Strip */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Link
+          href="/protect"
+          className="liquid-card tactile-press glass-obsidian rounded-[24px] p-4 text-white flex items-center justify-between"
+        >
+          <div>
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#FFBE3D]">
+              AES-256 Security
+            </span>
+            <h3 className="display-title text-base font-extrabold mt-0.5">
+              Protect / Unlock PDF
+            </h3>
+          </div>
+          <ArrowRight className="w-4 h-4 opacity-80" />
+        </Link>
+
+        <Link
           href="/extract-images"
           className="liquid-card tactile-press glass-obsidian rounded-[24px] p-4 text-white flex items-center justify-between"
         >
@@ -297,21 +312,6 @@ export default function HomePage() {
             </h3>
           </div>
           <ArrowRight className="w-4 h-4 opacity-80" />
-        </Link>
-
-        <Link
-          href="/delete-pages"
-          className="glass-alabaster tactile-press rounded-[24px] p-4 text-[#141416] flex items-center justify-between"
-        >
-          <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#B4281F]">
-              Trim Document
-            </span>
-            <h3 className="display-title text-base font-extrabold mt-0.5">
-              Delete Pages
-            </h3>
-          </div>
-          <ArrowRight className="w-4 h-4 opacity-70" />
         </Link>
 
         <Link

@@ -21,8 +21,9 @@ export function ActionsSheet() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isActionSheetOpen, closeActionSheet]);
 
+  // 14 tools: 12 in the grid, 2 banner rows
   const gridTools = STUDIO_TOOLS.slice(0, 12);
-  const bannerTool = STUDIO_TOOLS[12];
+  const bannerTools = STUDIO_TOOLS.slice(12);
 
   const navigateToTool = (href: string) => {
     closeActionSheet();
@@ -109,18 +110,19 @@ export function ActionsSheet() {
                   ))}
                 </div>
 
-                {bannerTool && (
+                {bannerTools.map((tool) => (
                   <button
+                    key={tool.id}
                     type="button"
-                    onClick={() => navigateToTool(bannerTool.href)}
-                    className={`liquid-card tactile-press ${bannerTool.glassClass} w-full rounded-[18px] px-3.5 py-3 text-left text-white flex items-center justify-between cursor-pointer`}
+                    onClick={() => navigateToTool(tool.href)}
+                    className={`liquid-card tactile-press ${tool.glassClass} w-full rounded-[18px] px-3.5 py-3 text-left text-white flex items-center justify-between cursor-pointer`}
                   >
-                    <span className="text-xs font-extrabold">{bannerTool.title}</span>
+                    <span className="text-xs font-extrabold">{tool.title}</span>
                     <span className="px-2 py-0.5 rounded-[8px] bg-black/22 text-[10px] font-extrabold uppercase">
-                      {bannerTool.badge}
+                      {tool.badge}
                     </span>
                   </button>
-                )}
+                ))}
               </div>
             </div>
           </motion.aside>

@@ -5,9 +5,12 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { AlertTriangle, Upload, X } from 'lucide-react';
 import { ActionsSheet } from './ActionsSheet';
+import { DesktopNav } from './DesktopNav';
 import { DocPickerSheet } from './DocPickerSheet';
 import { FloatingDock } from './FloatingDock';
+import { InstallAppPill } from './PwaRegister';
 import { PasswordPromptModal } from './PasswordPromptModal';
+import { ToolBreadcrumb } from './ToolBreadcrumb';
 import { useStudio } from './StudioProvider';
 
 const TOAST_DOT_COLORS: Record<string, string> = {
@@ -119,6 +122,9 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
           )}
         </AnimatePresence>
 
+        {/* Desktop Liquid-Glass Top Navigation */}
+        <DesktopNav />
+
         {/* Main App Shell with Vaul-Style Background Depth Recession */}
         <div
           id="app-shell"
@@ -131,10 +137,24 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
           <main
             className={`mx-auto w-full transition-[max-width] duration-300 ${
               isStudioRoute
-                ? 'max-w-[1360px] px-3 sm:px-6 pt-0 pb-[calc(112px+env(safe-area-inset-bottom))]'
-                : 'max-w-6xl px-4 sm:px-6 lg:px-8 pt-5 pb-[calc(136px+env(safe-area-inset-bottom))]'
+                ? 'max-w-[1360px] px-3 sm:px-6 pt-0 md:pt-20 pb-[calc(112px+env(safe-area-inset-bottom))]'
+                : 'max-w-6xl px-4 sm:px-6 lg:px-8 pt-5 md:pt-24 pb-[calc(136px+env(safe-area-inset-bottom))] md:pb-10'
             }`}
           >
+            {!isStudioRoute && (
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <ToolBreadcrumb />
+                <div className="hidden md:block">
+                  <InstallAppPill />
+                </div>
+              </div>
+            )}
+
+            {!isStudioRoute && (
+              <div className="md:hidden mb-3">
+                <InstallAppPill />
+              </div>
+            )}
             {quotaWarning && (
               <div className="mb-4 rounded-[20px] p-3.5 bg-[#EB4D4B]/12 border border-[#EB4D4B]/30 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 text-xs font-bold text-[#93000A]">

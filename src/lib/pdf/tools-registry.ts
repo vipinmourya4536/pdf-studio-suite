@@ -139,6 +139,16 @@ export const STUDIO_TOOLS: StudioToolMeta[] = [
     glassClass: 'glass-sage',
     requiresActivePdf: true,
   },
+  {
+    id: 'protect',
+    href: '/protect',
+    title: 'Protect / Unlock PDF',
+    shortTitle: 'Protect PDF',
+    badge: 'Secure',
+    description: 'AES-256 password encryption or removal',
+    glassClass: 'glass-obsidian',
+    requiresActivePdf: true,
+  },
 ];
 
 export const HOME_BENTO_IDS = [

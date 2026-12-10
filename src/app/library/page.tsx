@@ -32,6 +32,7 @@ const FILTER_CHIPS: { id: FilterCategory; label: string }[] = [
   { id: 'compressed', label: 'Compressed' },
   { id: 'merged', label: 'Merged' },
   { id: 'watermarked', label: 'Watermarked' },
+  { id: 'protected', label: 'Protected' },
 ];
 
 const CATEGORY_BADGES: Record<DocumentCategory, { label: string; cls: string }> = {
@@ -41,6 +42,7 @@ const CATEGORY_BADGES: Record<DocumentCategory, { label: string; cls: string }> 
   compressed: { label: 'Compressed', cls: 'bg-[#72B056]/25 text-[#225014]' },
   merged: { label: 'Merged', cls: 'bg-[#6C5CE7]/15 text-[#3F2ABE]' },
   watermarked: { label: 'Watermarked', cls: 'bg-[#FF6B57]/25 text-[#610002]' },
+  protected: { label: 'Protected', cls: 'bg-[#141416]/12 text-[#141416]' },
 };
 
 export default function LibraryPage() {
@@ -178,8 +180,8 @@ export default function LibraryPage() {
 
       {/* Document Cards Grid */}
       {!isReady ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {[0, 1, 2].map((i) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          {[0, 1, 2, 3].map((i) => (
             <div key={i} className="glass-alabaster rounded-[28px] h-44 animate-pulse" />
           ))}
         </div>
@@ -191,7 +193,7 @@ export default function LibraryPage() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
           {filteredDocs.map((doc) => {
             const badge = CATEGORY_BADGES[doc.category] ?? CATEGORY_BADGES.imported;
             return (
@@ -269,6 +271,7 @@ export default function LibraryPage() {
                         </option>
                         <option value="/compress">Compress</option>
                         <option value="/watermark">Watermark</option>
+                        <option value="/protect">Protect / Unlock</option>
                         <option value="/extract-pages">Extract Pages</option>
                         <option value="/delete-pages">Delete Pages</option>
                         <option value="/pdf-to-image">PDF → Image</option>

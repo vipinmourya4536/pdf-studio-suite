@@ -13,31 +13,36 @@ const DOCK_TABS = [
   { id: 'studio', label: 'Studio', href: '/studio', Icon: Eye },
 ] as const;
 
+/**
+ * Which main tab (if any) is truthfully active on this route.
+ * Tool routes intentionally highlight NOTHING so the dock never lies.
+ */
+export function useActiveMainTab(): 'home' | 'library' | 'studio' | null {
+  const pathname = usePathname();
+  if (pathname === '/') return 'home';
+  if (pathname.startsWith('/library')) return 'library';
+  if (pathname === '/studio') return 'studio';
+  return null;
+}
+
 export function FloatingDock() {
   const pathname = usePathname();
   const { isActionSheetOpen, toggleActionSheet } = useStudio();
+  const activeTab = useActiveMainTab();
 
   // Studio route mounts its own morphing annotation & reader dock
   const isStudioRoute = pathname === '/studio';
   if (isStudioRoute) return null;
 
-  const activeTab =
-    pathname === '/' ? 'home' : pathname.startsWith('/library') ? 'library' : 'studio';
-
   return (
     <nav
       aria-label="Primary Navigation"
       style={{ bottom: 'calc(18px + env(safe-area-inset-bottom, 0px))' }}
-      className="fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-3"
+      className="fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 md:hidden"
     >
       <div className="nav-smoked-dock relative flex items-center gap-1">
         {DOCK_TABS.map(({ id, label, href, Icon }) => {
-          const isActive =
-            id === 'home'
-              ? pathname === '/'
-              : id === 'library'
-                ? pathname.startsWith('/library')
-                : activeTab === 'studio' && pathname !== '/' && !pathname.startsWith('/library');
+          const isActive = activeTab === id;
 
           return (
             <Link

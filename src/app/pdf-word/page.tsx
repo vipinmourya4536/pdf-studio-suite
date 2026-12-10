@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { FileDown, FileText, Info, Upload } from 'lucide-react';
+import { FileDown, FileText, Info, ListOrdered, Upload } from 'lucide-react';
 import { ActiveDocBanner } from '@/components/studio/ActiveDocBanner';
 import { useStudio } from '@/components/studio/StudioProvider';
 import {
@@ -14,7 +14,10 @@ import { PdfPasswordError } from '@/lib/pdf/pdfjs';
 import {
   convertPdfToDocxBlob,
   convertTextToPaginatedPdf,
+  convertWordBlocksToPaginatedPdf,
   extractTextFromWordOrPlainFile,
+  extractWordBlocks,
+  type WordHtmlBlock,
 } from '@/lib/pdf/word-ops';
 
 export default function PdfWordPage() {
@@ -36,6 +39,7 @@ export default function PdfWordPage() {
   const [docBody, setDocBody] = useState(
     'Executive Summary\n\nThis document was converted directly inside PDF Studio using client-side text extraction and paginated A4 PDF compilation with zero server uploads.\n\nKey Deliverables\n- Clean typographic hierarchy powered by pdf-lib.\n- Automatic multi-page pagination and line wrapping.\n- Instant archival inside your local IndexedDB Library.'
   );
+  const [wordBlocks, setWordBlocks] = useState<WordHtmlBlock[] | null>(null);
   const [isCompilingPdf, setIsCompilingPdf] = useState(false);
   const [isExportingDocx, setIsExportingDocx] = useState(false);
   const [docxSummary, setDocxSummary] = useState<string | null>(null);
@@ -53,10 +57,18 @@ export default function PdfWordPage() {
   const handleUploadWord = async (file: File | undefined) => {
     if (!file) return;
     try {
-      const text = await extractTextFromWordOrPlainFile(file);
+      const [blocks, text] = await Promise.all([
+        extractWordBlocks(file),
+        extractTextFromWordOrPlainFile(file),
+      ]);
       setDocTitle(file.name.replace(/\.(docx|txt|md)$/i, ''));
       setDocBody(text || 'Could not extract readable text from this file.');
-      showToast(`Loaded ${file.name}`, 'violet');
+      setWordBlocks(blocks.length > 0 ? blocks : null);
+      const headings = blocks.filter((b) => b.kind.startsWith('heading')).length;
+      showToast(
+        `Loaded ${file.name}${file.name.toLowerCase().endsWith('.docx') && headings > 0 ? ` (${headings} headings preserved)` : ''}`,
+        'violet'
+      );
     } catch (err) {
       console.error(err);
       showToast(`Failed to read ${file.name}`, 'coral');
@@ -66,7 +78,10 @@ export default function PdfWordPage() {
   const handleWordToPdf = async () => {
     setIsCompilingPdf(true);
     try {
-      const { bytes, pageCount } = await convertTextToPaginatedPdf(docTitle, docBody);
+      const result = wordBlocks
+        ? await convertWordBlocksToPaginatedPdf(docTitle, wordBlocks)
+        : await convertTextToPaginatedPdf(docTitle, docBody);
+      const { bytes, pageCount } = result;
       const safeName = `${(docTitle || 'Document').replace(/[^a-zA-Z0-9_-]+/g, '_')}.pdf`;
       const saved = await saveNewDocument({
         name: safeName,
@@ -150,8 +165,8 @@ export default function PdfWordPage() {
       <div className="glass-alabaster rounded-[20px] px-4 py-3 flex items-center gap-2.5 text-xs font-semibold text-[#585A62]">
         <Info className="w-4 h-4 text-[#6C5CE7] shrink-0" />
         <span>
-          Text-focused client-side conversion: preserves paragraphs and headings cleanly without
-          uploading documents to external layout servers.
+          Text-focused client-side conversion: .docx headings (h1–h3), bold, italic, and bullet
+          lists are preserved; plain text and .txt keep paragraph structure. Nothing is uploaded.
         </span>
       </div>
 
@@ -199,10 +214,24 @@ export default function PdfWordPage() {
           <textarea
             rows={9}
             value={docBody}
-            onChange={(e) => setDocBody(e.target.value)}
+            onChange={(e) => {
+              setDocBody(e.target.value);
+              setWordBlocks(null);
+            }}
             placeholder="Upload a .docx / .txt / .md file above or type/paste text here..."
             className="w-full bg-white border border-[#141416]/12 rounded-[18px] p-4 text-sm font-medium text-[#141416] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]"
           />
+
+          {wordBlocks && (
+            <div className="rounded-[16px] px-4 py-3 bg-[#6C5CE7]/10 border border-[#6C5CE7]/25 flex items-center gap-2.5 text-xs font-bold text-[#3F2ABE]">
+              <ListOrdered className="w-4 h-4 shrink-0" />
+              <span>
+                Formatting preserved: {wordBlocks.filter((b) => b.kind.startsWith('heading')).length}{' '}
+                headings · {wordBlocks.filter((b) => b.kind === 'listItem').length} list items ·
+                bold & italic runs kept in the PDF.
+              </span>
+            </div>
+          )}
 
           <button
             type="button"

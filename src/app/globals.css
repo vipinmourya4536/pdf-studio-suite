@@ -40,7 +40,124 @@ body {
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Stop pull-to-refresh from hijacking canvas drawing & drag-and-drop */
+  overscroll-behavior-y: contain;
 }
+
+/* Studio annotation canvases and dnd-kit drag handles own their gestures */
+canvas.annotate-surface,
+.dnd-drag-handle {
+  touch-action: none;
+}
+
+/* Consistent concentric radii: 28 / 20 / 12 across all routes */
+.radius-outer {
+  border-radius: 28px;
+}
+.radius-inner {
+  border-radius: 20px;
+}
+.radius-nested {
+  border-radius: 12px;
+}
+
+/* Unstyled-control audit: normalize all inputs/selects to the design system */
+input[type='text'],
+input[type='number'],
+input[type='password'],
+input[type='search'],
+input[type='email'],
+textarea,
+select {
+  font-family: inherit;
+  color: var(--ink-obsidian);
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 20, 22, 0.12);
+  border-radius: 14px;
+  padding: 0 16px;
+  transition: border-color 160ms var(--ease-spring), box-shadow 160ms var(--ease-spring);
+}
+input[type='text']:focus,
+input[type='number']:focus,
+input[type='password']:focus,
+input[type='search']:focus,
+input[type='email']:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent-violet);
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.18);
+}
+
+/* Skeleton shimmer while PDF thumbnails render */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -220px 0;
+  }
+  100% {
+    background-position: 220px 0;
+  }
+}
+.skeleton-thumb {
+  background: linear-gradient(
+    100deg,
+    rgba(20, 20, 22, 0.06) 32%,
+    rgba(20, 20, 22, 0.13) 50%,
+    rgba(20, 20, 22, 0.06) 68%
+  );
+  background-size: 220px 100%;
+  background-repeat: no-repeat;
+  animation: skeletonShimmer 1.35s ease-in-out infinite;
+}
+
+/* Desktop liquid-glass top/side navigation */
+.desktop-nav {
+  height: 64px;
+  padding: 8px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  border: 0.5px solid rgba(255, 255, 255, 0.86);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.9),
+    0 14px 34px -10px rgba(20, 20, 22, 0.16);
+}
+
+/* Reading themes for the Studio paper viewport */
+.reader-theme-crisp .reader-paper {
+  filter: none;
+}
+.reader-theme-sepia .reader-paper {
+  filter: sepia(0.42) saturate(0.92) brightness(0.99);
+}
+.reader-theme-dark .reader-paper {
+  filter: invert(0.9) hue-rotate(180deg) contrast(0.95);
+}
+
+/* Clean print output for the Studio reader */
+@media print {
+  body {
+    background: #ffffff !important;
+    overscroll-behavior: auto;
+  }
+  body.printing-reader .app-no-print {
+    display: none !important;
+  }
+  body.printing-reader #app-shell {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  body.printing-reader .reader-print-region {
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
 
 .display-title {
   letter-spacing: -0.03em;
@@ -209,6 +326,14 @@ input[type="range"].studio-slider {
   appearance: none;
   background: transparent;
   cursor: pointer;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+input[type="range"].studio-slider:focus {
+  outline: none;
+  box-shadow: none;
 }
 input[type="range"].studio-slider::-webkit-slider-runnable-track {
   height: 6px;

@@ -9,9 +9,12 @@ import {
   loadPdfJsDocument,
   renderPdfPageToCanvas,
 } from '@/lib/pdf/pdfjs';
-import { compressPdfByRasterizing } from '@/lib/pdf/pdflib-ops';
+import {
+  compressPdfByRasterizing,
+  optimizePdfLosslessly,
+} from '@/lib/pdf/pdflib-ops';
 
-type PresetId = 'high' | 'balanced' | 'extreme' | 'custom';
+type PresetId = 'lossless' | 'high' | 'balanced' | 'extreme' | 'custom';
 
 const PRESETS: Array<{
   id: Exclude<PresetId, 'custom'>;
@@ -20,6 +23,13 @@ const PRESETS: Array<{
   quality: number;
   scale: number;
 }> = [
+  {
+    id: 'lossless',
+    label: 'Smart Lossless',
+    sub: 'Text stays selectable',
+    quality: 0,
+    scale: 0,
+  },
   { id: 'high', label: 'Low / High Quality', sub: '85% · 1.4× DPI', quality: 0.85, scale: 1.4 },
   { id: 'balanced', label: 'Balanced', sub: '62% · 1.1× DPI', quality: 0.62, scale: 1.1 },
   { id: 'extreme', label: 'Max Compression', sub: '40% · 0.85× DPI', quality: 0.4, scale: 0.85 },
@@ -37,7 +47,7 @@ export default function CompressPage() {
     showToast,
   } = useStudio();
 
-  const [preset, setPreset] = useState<PresetId>('balanced');
+  const [preset, setPreset] = useState<PresetId>('lossless');
   const [quality, setQuality] = useState(0.62);
   const [scale, setScale] = useState(1.1);
   const [isCompressing, setIsCompressing] = useState(false);
@@ -46,6 +56,7 @@ export default function CompressPage() {
     newSize: number;
     savedPct: number;
     outName: string;
+    mode: PresetId;
   } | null>(null);
 
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -79,8 +90,10 @@ export default function CompressPage() {
 
   const handleSelectPreset = (p: (typeof PRESETS)[number]) => {
     setPreset(p.id);
-    setQuality(p.quality);
-    setScale(p.scale);
+    if (p.id !== 'lossless') {
+      setQuality(p.quality);
+      setScale(p.scale);
+    }
   };
 
   const handleCompress = async () => {
@@ -88,29 +101,36 @@ export default function CompressPage() {
     setIsCompressing(true);
 
     try {
-      let pwd = passwordsByDocId[activeDoc.id];
-      let outBytes: Uint8Array | null = null;
+      let outBytes: Uint8Array;
 
-      while (true) {
-        try {
-          outBytes = await compressPdfByRasterizing(activeDocBytes, {
-            quality,
-            scale,
-            title: `Compressed_${activeDoc.name}`,
-            password: pwd,
-          });
-          break;
-        } catch (err) {
-          if (err instanceof PdfPasswordError) {
-            const entered = await promptForPdfPassword(
-              activeDoc.name,
-              err.code === 'incorrect'
-            );
-            if (entered === null) return;
-            pwd = entered;
-            setDocPassword(activeDoc.id, entered);
-          } else {
-            throw err;
+      if (preset === 'lossless') {
+        // Non-destructive: object-stream compression + unused-object cleanup.
+        // Text stays selectable, links stay intact.
+        outBytes = await optimizePdfLosslessly(activeDocBytes);
+      } else {
+        let pwd = passwordsByDocId[activeDoc.id];
+
+        while (true) {
+          try {
+            outBytes = await compressPdfByRasterizing(activeDocBytes, {
+              quality,
+              scale,
+              title: `Compressed_${activeDoc.name}`,
+              password: pwd,
+            });
+            break;
+          } catch (err) {
+            if (err instanceof PdfPasswordError) {
+              const entered = await promptForPdfPassword(
+                activeDoc.name,
+                err.code === 'incorrect'
+              );
+              if (entered === null) return;
+              pwd = entered;
+              setDocPassword(activeDoc.id, entered);
+            } else {
+              throw err;
+            }
           }
         }
       }
@@ -118,9 +138,12 @@ export default function CompressPage() {
       const origSize = activeDocBytes.byteLength;
       const newSize = outBytes.byteLength;
       const savedPct = Math.max(0, Math.round(((origSize - newSize) / origSize) * 100));
-      const outName = `compressed_${activeDoc.name}`;
+      const outName =
+        preset === 'lossless'
+          ? `optimized_${activeDoc.name}`
+          : `compressed_${activeDoc.name}`;
 
-      setResult({ origSize, newSize, savedPct, outName });
+      setResult({ origSize, newSize, savedPct, outName, mode: preset });
 
       const saved = await saveNewDocument({
         name: outName,
@@ -132,7 +155,12 @@ export default function CompressPage() {
 
       if (saved) {
         downloadBytesAsPdf(outBytes, outName);
-        showToast(`Compressed to ${formatFileSize(newSize)}`, 'cyan');
+        showToast(
+          savedPct > 0
+            ? `${preset === 'lossless' ? 'Optimized' : 'Compressed'} to ${formatFileSize(newSize)}`
+            : 'No further savings — file already optimal',
+          'cyan'
+        );
       }
     } catch (err) {
       console.error(err);
@@ -151,14 +179,18 @@ export default function CompressPage() {
   }
 
   const estRatio = Math.min(0.98, Math.max(0.18, quality * (scale / 1.35)));
-  const estSize = activeDoc ? Math.round(activeDoc.size * estRatio) : 0;
+  const estSize = activeDoc
+    ? preset === 'lossless'
+      ? Math.round(activeDoc.size * 0.72)
+      : Math.round(activeDoc.size * estRatio)
+    : 0;
 
   return (
     <div className="space-y-5">
       <ActiveDocBanner
         badge="Optimize"
         title="Compress PDF"
-        subtitle="Control JPEG quality and render DPI to reduce PDF file size locally"
+        subtitle="Lossless structural optimize or DPI-aware rasterize to shrink PDFs locally"
         glassClass="glass-cyan"
         rightAction={
           activeDoc && (
@@ -172,7 +204,7 @@ export default function CompressPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Left: Presets + Fine Sliders */}
         <div className="lg:col-span-7 glass-alabaster rounded-[28px] p-4 sm:p-5 space-y-4">
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {PRESETS.map((p) => {
               const active = preset === p.id;
               return (
@@ -199,50 +231,67 @@ export default function CompressPage() {
             })}
           </div>
 
-          <div className="space-y-3 rounded-[20px] p-4 bg-white/80 border border-[#141416]/8">
-            <div>
-              <div className="flex items-center justify-between text-xs font-bold mb-1">
-                <span>JPEG Quality</span>
-                <span className="font-mono tabular-nums">{Math.round(quality * 100)}%</span>
+          {preset === 'lossless' ? (
+            <div className="rounded-[20px] p-4 bg-[#38BDF8]/10 border border-[#38BDF8]/30 space-y-2">
+              <div className="text-xs font-extrabold text-[#004C75]">
+                Smart Lossless Optimize — non-destructive
               </div>
-              <input
-                type="range"
-                min={25}
-                max={95}
-                value={Math.round(quality * 100)}
-                onChange={(e) => {
-                  setPreset('custom');
-                  setQuality(parseInt(e.target.value, 10) / 100);
-                }}
-                className="studio-slider w-full"
-              />
+              <p className="text-[11px] font-semibold text-[#585A62] leading-relaxed">
+                Rebuilds the document with object-stream compression and removes unused objects
+                left behind by previous edits. Text remains selectable, links and bookmarks stay
+                intact — unlike rasterize mode. Best for text documents; rasterize gives smaller
+                files for scan/image-heavy PDFs.
+              </p>
             </div>
+          ) : (
+            <div className="space-y-3 rounded-[20px] p-4 bg-white/80 border border-[#141416]/8">
+              <div className="text-[10px] font-extrabold uppercase text-[#585A62]">
+                Rasterize (Max Savings) — pages become JPEG images
+              </div>
+              <div>
+                <div className="flex items-center justify-between text-xs font-bold mb-1">
+                  <span>JPEG Quality</span>
+                  <span className="font-mono tabular-nums">{Math.round(quality * 100)}%</span>
+                </div>
+                <input
+                  type="range"
+                  min={25}
+                  max={95}
+                  value={Math.round(quality * 100)}
+                  onChange={(e) => {
+                    setPreset('custom');
+                    setQuality(parseInt(e.target.value, 10) / 100);
+                  }}
+                  className="studio-slider w-full"
+                />
+              </div>
 
-            <div>
-              <div className="flex items-center justify-between text-xs font-bold mb-1">
-                <span>Raster Resolution Scale</span>
-                <span className="font-mono tabular-nums">{scale.toFixed(2)}×</span>
+              <div>
+                <div className="flex items-center justify-between text-xs font-bold mb-1">
+                  <span>Raster Resolution Scale</span>
+                  <span className="font-mono tabular-nums">{scale.toFixed(2)}×</span>
+                </div>
+                <input
+                  type="range"
+                  min={60}
+                  max={200}
+                  step={5}
+                  value={Math.round(scale * 100)}
+                  onChange={(e) => {
+                    setPreset('custom');
+                    setScale(parseInt(e.target.value, 10) / 100);
+                  }}
+                  className="studio-slider w-full"
+                />
               </div>
-              <input
-                type="range"
-                min={60}
-                max={200}
-                step={5}
-                value={Math.round(scale * 100)}
-                onChange={(e) => {
-                  setPreset('custom');
-                  setScale(parseInt(e.target.value, 10) / 100);
-                }}
-                className="studio-slider w-full"
-              />
             </div>
-          </div>
+          )}
 
           {result && (
             <div className="rounded-[20px] p-4 bg-[#72B056]/15 border border-[#72B056]/30 flex items-center justify-between gap-3">
               <div>
                 <span className="text-[10px] font-extrabold uppercase text-[#5C9A42]">
-                  Compressed Output ({result.outName})
+                  {result.mode === 'lossless' ? 'Lossless Output' : 'Compressed Output'} ({result.outName})
                 </span>
                 <p className="font-mono tabular-nums text-sm font-extrabold text-[#141416] mt-0.5">
                   {formatFileSize(result.origSize)} → {formatFileSize(result.newSize)}
@@ -260,7 +309,13 @@ export default function CompressPage() {
             onClick={handleCompress}
             className="tactile-press w-full min-h-[48px] rounded-full bg-[#141416] text-white text-xs font-extrabold shadow-lg cursor-pointer disabled:opacity-50"
           >
-            {isCompressing ? 'Compressing Pages...' : 'Compress, Save & Download ↓'}
+            {isCompressing
+              ? preset === 'lossless'
+                ? 'Optimizing Structure...'
+                : 'Compressing Pages...'
+              : preset === 'lossless'
+                ? 'Optimize Losslessly, Save & Download ↓'
+                : 'Compress, Save & Download ↓'}
           </button>
         </div>
 
@@ -269,10 +324,10 @@ export default function CompressPage() {
           <div className="rounded-[18px] p-3.5 bg-white border border-[#141416]/10 flex items-center justify-between">
             <div>
               <span className="text-[10px] font-extrabold uppercase text-[#585A62]">
-                Estimated Output
+                {preset === 'lossless' ? 'Typical Lossless Output' : 'Estimated Output'}
               </span>
               <p className="font-mono tabular-nums text-base font-extrabold text-[#141416]">
-                ~{formatFileSize(estSize)}
+                {preset === 'lossless' ? 'varies by doc' : `~${formatFileSize(estSize)}`}
               </p>
             </div>
             <span className="font-mono tabular-nums px-2.5 py-1 rounded-full bg-[#38BDF8]/18 text-[#004C75] text-xs font-extrabold">
