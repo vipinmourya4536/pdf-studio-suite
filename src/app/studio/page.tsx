@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronDown,
   ChevronLeft,
@@ -19,6 +20,7 @@ import {
   Plus,
   Printer,
   Search,
+  Shapes,
   Square,
   Trash2,
   Undo2,
@@ -123,6 +125,8 @@ export default function StudioReaderPage() {
     showToast,
     isStudioImmersive,
     setIsStudioImmersive,
+    isMainDockRevealed,
+    setIsMainDockRevealed,
   } = useStudio();
 
   const [pdfDoc, setPdfDoc] = useState<PDFDocumentProxy | null>(null);
@@ -151,6 +155,8 @@ export default function StudioReaderPage() {
   const [textModalPos, setTextModalPos] = useState<{ x: number; y: number } | null>(null);
   const [textNoteInput, setTextNoteInput] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  // v2.1 — expandable secondary tools (Shapes / Redact / Signature) sub-pill
+  const [secondaryToolsOpen, setSecondaryToolsOpen] = useState(false);
 
   // Signature pad
   const [showSignaturePad, setShowSignaturePad] = useState(false);
@@ -411,6 +417,39 @@ export default function StudioReaderPage() {
     redrawAnnotations();
   }, [redrawAnnotations]);
 
+  // v2.1 — YouTube-style scroll-aware dock inside Studio: the reading viewport
+  // is an inner scroll container, so watch it (not window). Fast downward
+  // scroll tucks the main nav away (editing pill rests at bottom); upward
+  // scroll reveals the nav and the editing pill stacks above it.
+  useEffect(() => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+    let lastY = 0;
+    let lastTime = performance.now();
+
+    const onScroll = () => {
+      const y = vp.scrollTop;
+      const now = performance.now();
+      const dt = Math.max(1, now - lastTime);
+      const dy = y - lastY;
+      const velocity = dy / dt;
+
+      if (y < 24) {
+        setIsMainDockRevealed(true);
+      } else if (dy > 6 && velocity > 0.35) {
+        setIsMainDockRevealed(false);
+      } else if (dy < -4) {
+        setIsMainDockRevealed(true);
+      }
+
+      lastY = y;
+      lastTime = now;
+    };
+
+    vp.addEventListener('scroll', onScroll, { passive: true });
+    return () => vp.removeEventListener('scroll', onScroll);
+  }, [pdfDoc, setIsMainDockRevealed]);
+
   const handleUndo = useCallback(() => {
     const pageIdx = currentPage - 1;
     setAnnotations((prev) => {
@@ -606,8 +645,34 @@ export default function StudioReaderPage() {
     drawingRef.current = { active: true, strokeId, shapeStart: null, lastRender: 0 };
     e.currentTarget.setPointerCapture(e.pointerId);
 
-    const points =
-      activeTool === 'signature' && pendingSignaturePoints ? pendingSignaturePoints : [pos];
+    let points: NormalizedPoint[] = [pos];
+    if (activeTool === 'signature' && pendingSignaturePoints) {
+      /* v2.1 — signature giant-scale fix: normalize the drawn signature's
+         aspect ratio to a sensible stamp size (25% of page width, max 12% of
+         page height), centered at the tap point — never full-page. The pad
+         stores points in 0–1 space of the signature box; we measure the
+         stroke's natural bounds, scale it to the stamp size, and re-center. */
+      const sig = pendingSignaturePoints;
+      const xs = sig.map((p) => p.x);
+      const ys = sig.map((p) => p.y);
+      const minX = Math.min(...xs);
+      const maxX = Math.max(...xs);
+      const minY = Math.min(...ys);
+      const maxY = Math.max(...ys);
+      const w = Math.max(1e-6, maxX - minX);
+      const h = Math.max(1e-6, maxY - minY);
+
+      const targetW = 0.25; // 25% of page width (spec: 22–28%)
+      const targetHMax = 0.12; // max 12% of page height
+      const scale = Math.min(targetW / w, targetHMax / h);
+
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      points = sig.map((p) => ({
+        x: pos.x + (p.x - cx) * scale,
+        y: pos.y + (p.y - cy) * scale,
+      }));
+    }
 
     const strokeType =
       activeTool === 'signature'
@@ -822,16 +887,24 @@ export default function StudioReaderPage() {
 
   const paperWrapperClass = `reader-paper bg-white shadow-[0_12px_36px_rgba(20,20,22,0.12)] ring-1 ring-black/8 overflow-hidden my-1`;
 
+  // v2.1 — real full-shell dark mode: the whole Studio shell (page background,
+  // top bar, sidebar, text) adopts dark surface variables, not just the canvas.
+  const shellDark = readingTheme === 'dark';
+
   return (
-    <div className={`relative reader-theme-${readingTheme}`}>
+    <div
+      className={`relative reader-theme-${readingTheme} ${
+        shellDark ? 'reader-shell-dark rounded-[24px]' : ''
+      }`}
+    >
       {/* Sticky Minimalist Reader Topbar */}
       {!isStudioImmersive && (
-        <header className="app-no-print sticky top-0 z-20 -mx-3 sm:-mx-6 px-3 sm:px-6 py-2.5 bg-[#F4F1EA]/88 backdrop-blur-xl border-b border-[#141416]/8 flex items-center justify-between gap-2">
+        <header className="app-no-print studio-topbar sticky top-0 z-20 -mx-3 sm:-mx-6 px-3 sm:px-6 py-2.5 bg-[#F4F1EA]/88 backdrop-blur-xl border-b border-[#141416]/8 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <Link
               href="/"
               aria-label="Back to Home"
-              className="tactile-press w-10 h-10 rounded-full hover:bg-[#141416]/8 text-[#141416] flex items-center justify-center shrink-0"
+              className="studio-topbar-hover tactile-press w-10 h-10 rounded-full flex items-center justify-center shrink-0"
             >
               <ChevronLeft className="w-5 h-5" />
             </Link>
@@ -841,10 +914,8 @@ export default function StudioReaderPage() {
               onClick={() => setSidebarOpen((v) => !v)}
               aria-label="Toggle pages, search and outline sidebar"
               title="Pages · Search · Outline"
-              className={`tactile-press w-10 h-10 rounded-full flex items-center justify-center shrink-0 cursor-pointer ${
-                sidebarOpen
-                  ? 'bg-[#141416] text-white'
-                  : 'hover:bg-[#141416]/8 text-[#141416]'
+              className={`studio-topbar-hover tactile-press w-10 h-10 rounded-full flex items-center justify-center shrink-0 cursor-pointer ${
+                sidebarOpen ? 'bg-[#141416] text-white' : ''
               }`}
             >
               <PanelLeft className="w-4 h-4" />
@@ -855,12 +926,14 @@ export default function StudioReaderPage() {
               onClick={() => openDocPicker('Switch Active PDF')}
               className="min-w-0 text-left flex items-center gap-2 cursor-pointer"
             >
-              <h1 className="display-title text-[16px] sm:text-lg font-extrabold text-[#141416] truncate max-w-[120px] sm:max-w-[280px]">
+              <h1 className="studio-topbar-text display-title text-[16px] sm:text-lg font-semibold truncate max-w-[120px] sm:max-w-[280px]">
                 {activeDoc?.name ?? 'Document.pdf'}
               </h1>
             </button>
 
-            {/* Page Jump Pill */}
+            {/* Page Jump Pill — v2.1: explicit min-width, centered tabular
+                numerals on a visible bg-black/5 chip so the current page
+                number is always crisp and readable (was an invisible `[ ]/29`) */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -872,7 +945,7 @@ export default function StudioReaderPage() {
                   setPageJumpVal(String(currentPage));
                 }
               }}
-              className="flex items-center gap-1 px-2 py-1 rounded-full bg-[#141416]/8 text-[#141416] font-mono tabular-nums text-[11px] font-bold shrink-0"
+              className="flex items-center gap-1 shrink-0"
             >
               <input
                 type="number"
@@ -881,10 +954,36 @@ export default function StudioReaderPage() {
                 aria-label="Jump to page"
                 value={pageJumpVal}
                 onChange={(e) => setPageJumpVal(e.target.value)}
-                className="w-8 bg-transparent text-center focus:outline-none"
+                className="font-mono tabular-nums text-[11px] font-bold text-center text-[#141416] bg-black/5 border border-[#141416]/10 rounded-full min-w-[36px] px-1.5 py-1 focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]/35 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
-              <span className="opacity-60">/ {pdfDoc?.numPages ?? activeDoc?.pageCount ?? 1}</span>
+              <span className="font-mono tabular-nums text-[11px] font-bold text-[#585A62]">
+                / {pdfDoc?.numPages ?? activeDoc?.pageCount ?? 1}
+              </span>
             </form>
+
+            {/* v2.1 — page stepping lives in the top bar (edge-tap zones stay
+                swipe-free), so the overlay pill never covers document text.
+                Visible on mobile too — single tap to step pages. */}
+            <div className="flex items-center shrink-0">
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() => stepPage(-1)}
+                aria-label="Previous page"
+                className="studio-topbar-hover tactile-press w-8 h-8 rounded-full flex items-center justify-center disabled:opacity-30 cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                disabled={!pdfDoc || currentPage >= pdfDoc.numPages}
+                onClick={() => stepPage(1)}
+                aria-label="Next page"
+                className="studio-topbar-hover tactile-press w-8 h-8 rounded-full flex items-center justify-center disabled:opacity-30 cursor-pointer"
+              >
+                <ChevronUp className="w-4 h-4 -rotate-90" />
+              </button>
+            </div>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
@@ -897,7 +996,7 @@ export default function StudioReaderPage() {
                 setReadingTheme(next);
               }}
               title={`Theme: ${THEMES.find((t) => t.id === readingTheme)?.label}`}
-              className="tactile-press w-10 h-10 rounded-full hover:bg-[#141416]/8 flex items-center justify-center shrink-0 cursor-pointer"
+              className="studio-topbar-hover tactile-press w-10 h-10 rounded-full flex items-center justify-center shrink-0 cursor-pointer"
             >
               <span
                 className={`w-4 h-4 rounded-full ${
@@ -911,10 +1010,8 @@ export default function StudioReaderPage() {
               type="button"
               onClick={() => setScrollMode((m) => (m === 'single' ? 'continuous' : 'single'))}
               title={scrollMode === 'single' ? 'Switch to Continuous Scroll' : 'Switch to Single Page'}
-              className={`tactile-press min-h-[40px] px-3 rounded-full text-[11px] font-extrabold cursor-pointer hidden sm:block ${
-                scrollMode === 'continuous'
-                  ? 'bg-[#141416] text-white'
-                  : 'hover:bg-[#141416]/8 text-[#141416]'
+              className={`studio-topbar-hover tactile-press min-h-[40px] px-3 rounded-full text-[11px] font-semibold cursor-pointer hidden sm:block ${
+                scrollMode === 'continuous' ? 'bg-[#141416] text-white' : ''
               }`}
             >
               {scrollMode === 'single' ? 'Single' : 'Scroll'}
@@ -926,7 +1023,7 @@ export default function StudioReaderPage() {
               onClick={handlePrint}
               aria-label="Print document"
               title="Print (Ctrl+P)"
-              className="tactile-press w-10 h-10 rounded-full hover:bg-[#141416]/8 text-[#141416] flex items-center justify-center shrink-0 cursor-pointer"
+              className="studio-topbar-hover tactile-press w-10 h-10 rounded-full flex items-center justify-center shrink-0 cursor-pointer"
             >
               <Printer className="w-4.5 h-4.5" />
             </button>
@@ -959,7 +1056,7 @@ export default function StudioReaderPage() {
                   setZoom(1.0);
                 }}
                 title="Toggle Fit Width"
-                className={`px-2 h-7 rounded-full text-[10px] font-extrabold ml-0.5 cursor-pointer ${
+                className={`px-2 h-7 rounded-full text-[10px] font-semibold ml-0.5 cursor-pointer ${
                   fitWidthMode ? 'bg-[#141416] text-white' : 'text-[#585A62]'
                 }`}
               >
@@ -972,7 +1069,7 @@ export default function StudioReaderPage() {
               onClick={openActionSheet}
               aria-label="All PDF Tools"
               title="All PDF Tools"
-              className="tactile-press w-10 h-10 rounded-full hover:bg-[#141416]/8 text-[#141416] flex items-center justify-center cursor-pointer"
+              className="studio-topbar-hover tactile-press w-10 h-10 rounded-full flex items-center justify-center cursor-pointer"
             >
               <Plus className="w-5 h-5" />
             </button>
@@ -983,7 +1080,7 @@ export default function StudioReaderPage() {
               onClick={handleSaveAnnotatedPdf}
               aria-label="Save and Export PDF"
               title="Save & Export PDF"
-              className="tactile-press min-h-[40px] px-3.5 rounded-full bg-[#141416] text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="tactile-press min-h-[40px] px-3.5 rounded-full bg-[#141416] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <Download className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{isSaving ? 'Saving…' : 'Save'}</span>
@@ -995,15 +1092,17 @@ export default function StudioReaderPage() {
       {/* Workspace Body: Collapsible Sidebar + Crisp Paper Canvas */}
       <div className="pt-3 flex gap-4 items-start">
         {sidebarOpen && !isStudioImmersive && pdfDoc && (
-          <aside className="app-no-print w-64 sm:w-72 shrink-0 glass-alabaster rounded-[24px] p-3 space-y-3 max-h-[75dvh] flex flex-col">
+          /* v2.1 — compact sidebar: 2-column thumbnail grid instead of an
+             oversized single-column "Page 1, Page 2…" list */
+          <aside className="studio-sidebar app-no-print w-64 sm:w-72 shrink-0 rounded-[24px] p-3 space-y-3 max-h-[75dvh] flex flex-col bg-white/72 backdrop-blur-2xl border border-white/85">
             <div className="grid grid-cols-3 gap-1 bg-[#141416]/6 p-1 rounded-full">
               {(['pages', 'search', 'outline'] as const).map((tab) => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => setSidebarTab(tab)}
-                  className={`h-8 rounded-full text-xs font-extrabold capitalize cursor-pointer ${
-                    sidebarTab === tab ? 'bg-[#141416] text-white' : 'text-[#585A62]'
+                  className={`studio-sidebar-tab h-8 rounded-full text-xs font-semibold capitalize cursor-pointer ${
+                    sidebarTab === tab ? 'studio-sidebar-tab-active bg-[#141416] text-white' : ''
                   }`}
                 >
                   {tab === 'pages' ? `Pages (${pdfDoc.numPages})` : tab}
@@ -1012,21 +1111,23 @@ export default function StudioReaderPage() {
             </div>
 
             {sidebarTab === 'pages' ? (
-              <div className="overflow-y-auto space-y-2 pr-1">
-                {Array.from({ length: pdfDoc.numPages }, (_, i) => i + 1).map((pageNum) => (
-                  <StudioPageThumb
-                    key={pageNum}
-                    pdfDoc={pdfDoc}
-                    pageNumber={pageNum}
-                    isActive={pageNum === currentPage}
-                    onSelect={() => setCurrentPage(pageNum)}
-                  />
-                ))}
+              <div className="overflow-y-auto pr-1">
+                <div className="grid grid-cols-2 gap-2">
+                  {Array.from({ length: pdfDoc.numPages }, (_, i) => i + 1).map((pageNum) => (
+                    <StudioPageThumb
+                      key={pageNum}
+                      pdfDoc={pdfDoc}
+                      pageNumber={pageNum}
+                      isActive={pageNum === currentPage}
+                      onSelect={() => setCurrentPage(pageNum)}
+                    />
+                  ))}
+                </div>
               </div>
             ) : sidebarTab === 'outline' ? (
               <div className="overflow-y-auto flex-1 space-y-1 pr-1">
                 {flattenOutline.length === 0 ? (
-                  <p className="text-xs font-semibold text-[#585A62] px-1 py-4">
+                  <p className="text-xs font-medium text-[#585A62] px-1 py-4">
                     This PDF has no embedded outline or bookmarks.
                   </p>
                 ) : (
@@ -1037,7 +1138,7 @@ export default function StudioReaderPage() {
                       disabled={!item.pageNumber}
                       onClick={() => item.pageNumber && setCurrentPage(item.pageNumber)}
                       style={{ paddingLeft: `${Math.min(item.depth, 4) * 12 + 8}px` }}
-                      className={`w-full rounded-[12px] py-2 pr-2 text-left text-xs font-bold truncate transition-colors cursor-pointer disabled:cursor-not-allowed ${
+                      className={`studio-sidebar-btn w-full rounded-[12px] py-2 pr-2 text-left text-xs font-medium truncate transition-colors cursor-pointer disabled:cursor-not-allowed ${
                         item.pageNumber === currentPage
                           ? 'bg-[#6C5CE7] text-white'
                           : 'text-[#141416] hover:bg-[#141416]/6'
@@ -1057,19 +1158,21 @@ export default function StudioReaderPage() {
               <div className="space-y-2.5 overflow-y-auto flex-1">
                 <form onSubmit={handleRunSearch} className="flex gap-1.5">
                   <div className="relative flex-1">
-                    <Search className="w-3.5 h-3.5 text-[#585A62] absolute left-3 top-1/2 -translate-y-1/2" />
+                    {/* v2.1 — pl-9 keeps the magnifier icon clear of the
+                        placeholder text (was overlapping "Find text...") */}
+                    <Search className="studio-sidebar-search-icon w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Find text..."
-                      className="w-full h-9 pl-8 pr-2.5 rounded-full bg-white border border-[#141416]/12 text-xs font-bold text-[#141416]"
+                      className="w-full h-9 pl-9 pr-2.5 rounded-full bg-white border border-[#141416]/12 text-xs font-medium text-[#141416] focus:outline-none focus:ring-2 focus:ring-[#6C5CE7]/35"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={isSearching}
-                    className="h-9 px-3 rounded-full bg-[#141416] text-white text-xs font-extrabold cursor-pointer"
+                    className="h-9 px-3 rounded-full bg-[#141416] text-white text-xs font-semibold cursor-pointer"
                   >
                     Go
                   </button>
@@ -1081,7 +1184,7 @@ export default function StudioReaderPage() {
                       key={hit.pageNumber}
                       type="button"
                       onClick={() => setCurrentPage(hit.pageNumber)}
-                      className={`w-full rounded-[14px] p-2.5 text-left border transition-colors cursor-pointer ${
+                      className={`studio-sidebar-panel w-full rounded-[14px] p-2.5 text-left border transition-colors cursor-pointer ${
                         hit.pageNumber === currentPage
                           ? 'bg-[#6C5CE7] text-white border-[#6C5CE7]'
                           : 'bg-white text-[#141416] border-[#141416]/10'
@@ -1091,7 +1194,7 @@ export default function StudioReaderPage() {
                         <span>Page {hit.pageNumber}</span>
                         <span>{hit.matchCount} match{hit.matchCount > 1 ? 'es' : ''}</span>
                       </div>
-                      <p className="text-[11px] font-medium line-clamp-2 opacity-90">
+                      <p className="text-[11px] font-normal line-clamp-2 opacity-90">
                         {hit.snippet}
                       </p>
                     </button>
@@ -1153,32 +1256,10 @@ export default function StudioReaderPage() {
                 />
               </div>
 
-              {/* Page Turner Pill */}
-              <div
-                className={`app-no-print mt-3 flex items-center gap-1 p-1 rounded-full bg-[#141416]/84 backdrop-blur-xl text-white shadow-md transition-opacity duration-300 ${
-                  isStudioImmersive ? 'opacity-40 hover:opacity-100' : 'opacity-100'
-                }`}
-              >
-                <button
-                  type="button"
-                  disabled={currentPage <= 1}
-                  onClick={() => stepPage(-1)}
-                  className="tactile-press min-h-[36px] px-3.5 rounded-full hover:bg-white/15 text-xs font-bold disabled:opacity-35 cursor-pointer"
-                >
-                  ← Prev
-                </button>
-                <span className="font-mono tabular-nums text-[11px] font-bold px-2 text-white/80">
-                  {currentPage} / {pdfDoc.numPages}
-                </span>
-                <button
-                  type="button"
-                  disabled={currentPage >= pdfDoc.numPages}
-                  onClick={() => stepPage(1)}
-                  className="tactile-press min-h-[36px] px-3.5 rounded-full hover:bg-white/15 text-xs font-bold disabled:opacity-35 cursor-pointer"
-                >
-                  Next →
-                </button>
-              </div>
+              {/* v2.1 — page stepping moved into the top bar; the old overlay
+                  pill that covered document text is gone. On mobile the
+                  swipable canvas area doubles as edge-tap navigation via the
+                  top-bar buttons. */}
             </>
           )}
         </div>
@@ -1341,11 +1422,20 @@ export default function StudioReaderPage() {
         </div>
       )}
 
-      {/* Morphing Studio Annotation Smoked-Glass Dock */}
+      {/* v2.1 — Morphing Studio Editing Bar with YouTube-style stacking:
+          while reading, the main nav dock stays tucked away and this pill
+          rests at the bottom; when the nav reveals (scroll up), the pill
+          glides up -72px to sit right above it — zero overlap. */}
       {!isStudioImmersive ? (
         <div
           aria-label="Studio Annotation & Reader Dock"
-          style={{ bottom: 'calc(18px + env(safe-area-inset-bottom, 0px))' }}
+          style={{
+            bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))',
+            transform: isMainDockRevealed
+              ? 'translateY(-72px)'
+              : 'translateY(0)',
+            transition: 'transform 320ms cubic-bezier(0.32, 0.72, 0, 1)',
+          }}
           className="app-no-print fixed left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2.5"
         >
           {needsSwatches(activeTool) && (
@@ -1369,7 +1459,10 @@ export default function StudioReaderPage() {
           )}
 
           <div className="flex items-center gap-2.5 max-w-[calc(100vw-24px)]">
-            <div className="nav-smoked-dock flex items-center gap-0.5 px-2 overflow-x-auto no-scrollbar">
+            {/* v2.1 — compact single-row editing bar; secondary tools
+                (Shapes / Redact / Signature) live in an expandable sub-pill
+                instead of an endlessly scrolling strip. */}
+            <div className="nav-smoked-dock flex items-center gap-0.5 px-2">
               <DockButton
                 tool="pan"
                 activeTool={activeTool}
@@ -1398,30 +1491,6 @@ export default function StudioReaderPage() {
                 title="Add Text"
                 iconOverride={<span className="font-serif text-[19px] font-bold leading-none">T</span>}
               />
-
-              {/* Shapes submenu row */}
-              {SHAPE_TOOLS.map(({ id, label, Icon }) => (
-                <DockButton
-                  key={id}
-                  tool={id}
-                  activeTool={activeTool}
-                  onSelect={selectTool}
-                  title={label}
-                  Icon={Icon}
-                />
-              ))}
-
-              <DockButton
-                tool="signature"
-                activeTool={activeTool}
-                onSelect={(t) => {
-                  if (t === 'signature') {
-                    setShowSignaturePad(true);
-                  }
-                }}
-                title="Signature"
-                Icon={PenLine}
-              />
               <DockButton
                 tool="eraser"
                 activeTool={activeTool}
@@ -1431,6 +1500,22 @@ export default function StudioReaderPage() {
               />
 
               <div className="w-px h-8 bg-white/16 mx-1 shrink-0" />
+
+              {/* Expandable secondary tools sub-pill */}
+              <button
+                type="button"
+                onClick={() => setSecondaryToolsOpen((v) => !v)}
+                aria-label="Shapes, redact and signature tools"
+                aria-expanded={secondaryToolsOpen}
+                title="Shapes · Redact · Signature"
+                className={`w-11 h-11 shrink-0 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                  secondaryToolsOpen || activeTool === 'signature' || shapeForTool(activeTool)
+                    ? 'bg-white/22 text-white shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.35)]'
+                    : 'text-white/65 hover:text-white'
+                }`}
+              >
+                <Shapes className="w-5 h-5" />
+              </button>
 
               <button
                 type="button"
@@ -1467,6 +1552,46 @@ export default function StudioReaderPage() {
               <ChevronDown className="w-6 h-6 text-[#141416]" strokeWidth={2.4} />
             </button>
           </div>
+
+          {/* Secondary tools compact popover (2-row pill), spring-synchronized
+              with the main bar — never hides Undo/Clear off-screen */}
+          <AnimatePresence>
+            {secondaryToolsOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 12, scale: 0.96 }}
+                transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+                className="nav-smoked-dock grid grid-cols-4 gap-0.5 px-2"
+              >
+                {SHAPE_TOOLS.map(({ id, label, Icon }) => (
+                  <DockButton
+                    key={id}
+                    tool={id}
+                    activeTool={activeTool}
+                    onSelect={(t) => {
+                      selectTool(t);
+                      setSecondaryToolsOpen(false);
+                    }}
+                    title={label}
+                    Icon={Icon}
+                  />
+                ))}
+                <DockButton
+                  tool="signature"
+                  activeTool={activeTool}
+                  onSelect={(t) => {
+                    if (t === 'signature') {
+                      setShowSignaturePad(true);
+                      setSecondaryToolsOpen(false);
+                    }
+                  }}
+                  title="Signature"
+                  Icon={PenLine}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       ) : (
         <button
@@ -1625,20 +1750,21 @@ function StudioPageThumb({
   onSelect: () => void;
 }) {
   return (
+    /* v2.1 — compact 2-column grid cell: thumbnail on top, page number below */
     <button
       type="button"
       onClick={onSelect}
-      className={`w-full rounded-[14px] p-2 border flex items-center gap-2.5 text-left transition-colors cursor-pointer ${
+      className={`w-full rounded-[14px] p-1.5 border flex flex-col items-stretch gap-1.5 text-left transition-colors cursor-pointer ${
         isActive
           ? 'bg-[#141416] text-white border-[#141416]'
           : 'bg-white text-[#141416] border-[#141416]/10 hover:border-[#6C5CE7]/50'
       }`}
     >
-      <div className="w-10 h-14 rounded-[8px] overflow-hidden bg-white border border-black/10 flex items-center justify-center shrink-0 relative">
+      <div className="w-full aspect-[612/792] rounded-[10px] overflow-hidden bg-white border border-black/10 flex items-center justify-center relative">
         <PdfPageThumbLazyBody pdfDoc={pdfDoc} pageNumber={pageNumber} />
       </div>
-      <div className="font-mono tabular-nums text-xs font-extrabold">
-        Page {pageNumber}
+      <div className="font-mono tabular-nums text-[11px] font-semibold text-center py-0.5">
+        {pageNumber}
       </div>
     </button>
   );
@@ -1671,7 +1797,7 @@ function PdfPageThumbLazyBody({
           }
         }
       },
-      { rootMargin: '300px 0px' }
+      {rootMargin: '600px 0px'}
     );
     observer.observe(el);
     return () => observer.disconnect();

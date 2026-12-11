@@ -49,17 +49,17 @@ export function ActiveDocBanner({
 
           <div className="min-w-0">
             <span
-              className={`inline-block px-2.5 py-0.5 rounded-[12px] text-[10px] font-extrabold uppercase tracking-wider ${
+              className={`inline-block px-2.5 py-0.5 rounded-[12px] text-[10px] font-semibold uppercase tracking-wider ${
                 darkText ? 'bg-[#141416] text-white' : 'bg-black/25 text-white'
               }`}
             >
               {badge}
             </span>
-            <h1 className="display-title text-xl sm:text-2xl font-extrabold mt-1 leading-tight truncate">
+            <h1 className="display-title text-xl sm:text-2xl font-semibold mt-1 leading-tight truncate">
               {title}
             </h1>
             {subtitle && (
-              <p className="text-xs font-semibold opacity-85 truncate mt-0.5">{subtitle}</p>
+              <p className="text-xs font-medium opacity-85 truncate mt-0.5">{subtitle}</p>
             )}
           </div>
         </div>
@@ -69,7 +69,7 @@ export function ActiveDocBanner({
             <button
               type="button"
               onClick={() => openDocPicker('Choose PDF for Tool')}
-              className={`tactile-press min-h-[40px] px-3.5 rounded-full text-xs font-bold flex items-center gap-2 max-w-[240px] ${
+              className={`tactile-press min-h-[40px] px-3.5 rounded-full text-xs font-semibold flex items-center gap-2 max-w-[240px] ${
                 darkText
                   ? 'bg-white/90 text-[#141416] shadow-sm'
                   : 'bg-white/20 hover:bg-white/28 text-white border border-white/25'
@@ -93,37 +93,39 @@ export function EmptyActiveDocCard({ toolName }: { toolName: string }) {
   const { docs, openDocPicker, generateSampleDocument } = useStudio();
 
   return (
-    <div className="glass-alabaster rounded-[28px] p-8 text-center space-y-4">
-      <p className="text-sm font-extrabold text-[#141416]">
-        Select or import a PDF to use {toolName}
+    /* v2.1 — clean minimal empty state: primary import action, library
+       switcher, and one subtle opt-in "Load a sample PDF" text link. */
+    <div className="frost-card rounded-[28px] p-8 text-center space-y-4">
+      <p className="text-sm font-semibold text-[#141416]">
+        No PDF selected
       </p>
-      <p className="text-xs font-medium text-[#585A62] max-w-md mx-auto">
-        All processing runs 100% locally in your browser. Choose a document from your Library,
-        import a file, or generate the sample lookbook.
+      <p className="text-xs font-normal text-[#585A62] max-w-md mx-auto">
+        Choose a document from your Library or import a file to use {toolName}.
+        All processing runs 100% locally in your browser.
       </p>
-      <div className="flex flex-wrap items-center justify-center gap-2.5">
+      <div className="flex flex-wrap items-center justify-center gap-3">
         {docs.length > 0 && (
           <button
             type="button"
             onClick={() => openDocPicker(`Choose PDF for ${toolName}`)}
-            className="tactile-press min-h-[44px] px-5 rounded-full bg-[#141416] text-white text-xs font-extrabold flex items-center gap-2"
+            className="tactile-press min-h-[44px] px-5 rounded-full bg-[#141416] text-white text-xs font-semibold flex items-center gap-2"
           >
             <FolderOpen className="w-4 h-4" />
-            <span>Choose from Library</span>
+            <span>Open from Library</span>
           </button>
         )}
         <Link
           href="/import"
-          className="tactile-press min-h-[44px] px-5 rounded-full bg-white text-[#141416] border border-[#141416]/12 text-xs font-extrabold flex items-center"
+          className="tactile-press min-h-[44px] px-5 rounded-full bg-white text-[#141416] border border-[#141416]/12 text-xs font-semibold flex items-center"
         >
           Import PDF
         </Link>
         <button
           type="button"
           onClick={() => generateSampleDocument(false)}
-          className="tactile-press min-h-[44px] px-5 rounded-full bg-[#6C5CE7] text-white text-xs font-extrabold"
+          className="text-[11px] font-medium text-[#585A62] hover:text-[#141416] underline underline-offset-4 decoration-[#141416]/20 cursor-pointer"
         >
-          Generate Sample PDF
+          Load a sample PDF
         </button>
       </div>
     </div>

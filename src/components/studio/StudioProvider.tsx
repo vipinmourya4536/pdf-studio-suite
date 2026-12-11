@@ -97,6 +97,10 @@ interface StudioContextValue {
   isGlobalDragging: boolean;
   isStudioImmersive: boolean;
   setIsStudioImmersive: (val: boolean) => void;
+  /** v2.1 — scroll-aware dock reveal: false hides the main dock (fast scroll
+   *  down / reading focus), true slides it back in (scroll up / near top). */
+  isMainDockRevealed: boolean;
+  setIsMainDockRevealed: React.Dispatch<React.SetStateAction<boolean>>;
   passwordRequest: PasswordPromptRequest | null;
   submitPasswordPrompt: (password: string | null) => void;
 }
@@ -129,6 +133,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [isActionSheetOpen, setIsActionSheetOpen] = useState(false);
   const [isGlobalDragging, setIsGlobalDragging] = useState(false);
   const [isStudioImmersive, setIsStudioImmersive] = useState(false);
+  const [isMainDockRevealed, setIsMainDockRevealed] = useState(true);
   const [docPicker, setDocPicker] = useState<DocPickerState>({
     isOpen: false,
     title: 'Select a PDF',
@@ -454,20 +459,9 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       try {
         const list = await refreshDocs();
-        if (list.length === 0) {
-          const sample = await buildSampleLookbookPdf(1);
-          const saved = await saveNewDocument({
-            name: sample.fileName,
-            category: 'created',
-            bytes: sample.bytes,
-            pageCount: sample.pageCount,
-            autoSelect: true,
-          });
-          if (saved) {
-            setActiveDocId(saved.id);
-            setActiveDocBytes(new Uint8Array(sample.bytes));
-          }
-        } else {
+        // v2.1: never auto-seed fake sample PDFs — an empty workspace shows a
+        // clean minimal empty state instead of pre-populated dummy content.
+        if (list.length > 0) {
           const savedId =
             typeof window !== 'undefined' ? window.localStorage.getItem('pdfstudio_active_doc') : null;
           const target = list.find((d) => d.id === savedId) ?? list[0];
@@ -588,6 +582,8 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     isGlobalDragging,
     isStudioImmersive,
     setIsStudioImmersive,
+    isMainDockRevealed,
+    setIsMainDockRevealed,
     passwordRequest,
     submitPasswordPrompt,
   };
